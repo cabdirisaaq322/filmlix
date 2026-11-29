@@ -68,6 +68,22 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://vidsrc.net" />
         <link rel="dns-prefetch" href="https://vidsrc.cc" />
         <link rel="preconnect" href="https://tags.adplox.com" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: 'FilmFlix',
+              url: 'https://filmflix.cc',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: 'https://filmflix.cc/search?q={search_term_string}',
+                'query-input': 'required name=search_term_string',
+              },
+            }),
+          }}
+        />
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#08080c] text-slate-100">
         <Navbar />

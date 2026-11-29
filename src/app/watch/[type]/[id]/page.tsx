@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMovieDetails, getTVDetails, TMDBDetails, BLOCKLISTED_MOVIE_IDS } from '@/lib/tmdb';
 import { WatchPageClient } from './WatchPageClient';
+import { TitleJsonLd, BreadcrumbJsonLd } from '@/components/JsonLd';
 import { getBlockedMovieIdsServer } from '@/lib/server-blocklist';
 
 export const dynamic = 'force-dynamic';
@@ -98,13 +99,17 @@ export default async function WatchPage({ params, searchParams }: WatchPageProps
   const parsedEpisode = episode ? parseInt(episode, 10) : 1;
 
     return (
-      <WatchPageClient
-        type={type as 'movie' | 'tv'}
-        tmdbId={tmdbId}
-        details={details}
-        initialSeason={isNaN(parsedSeason) || parsedSeason < 1 ? 1 : parsedSeason}
-        initialEpisode={isNaN(parsedEpisode) || parsedEpisode < 1 ? 1 : parsedEpisode}
-      />
+      <>
+        <TitleJsonLd type={type as 'movie' | 'tv'} tmdbId={tmdbId} details={details} />
+        <BreadcrumbJsonLd type={type as 'movie' | 'tv'} tmdbId={tmdbId} details={details} />
+        <WatchPageClient
+          type={type as 'movie' | 'tv'}
+          tmdbId={tmdbId}
+          details={details}
+          initialSeason={isNaN(parsedSeason) || parsedSeason < 1 ? 1 : parsedSeason}
+          initialEpisode={isNaN(parsedEpisode) || parsedEpisode < 1 ? 1 : parsedEpisode}
+        />
+      </>
     );
   } catch {
     notFound();

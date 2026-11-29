@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { getTrendingMovies, getTrendingTVShows } from '@/lib/tmdb';
 
 const BASE_URL = 'https://filmflix.cc';
 
@@ -23,7 +24,7 @@ const GENRE_SLUGS = [
   'western',
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date();
 
   const coreRoutes: MetadataRoute.Sitemap = [
@@ -102,5 +103,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...coreRoutes, ...genreRoutes];
+  let titleRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const [movies, tv] = await Promise.all([
+      getTrendingMovies().catch(() => []),
+      getTrendingTVShows().catch(() => []),
+    ]);
+    titleRoutes = [
+      ...movies.map((m) => ({
+        url: `${BASE_URL}/watch/movie/${m.id}`,
+        lastModified: currentDate,
+        changeFrequency: 'weekly' as const,
+        priority: 0.6,
+      })),
+      ...tv.map((t) => ({
+        url: `${BASE_URL}/watch/tv/${t.id}`,
+        lastModified: currentDate,
+        changeFrequency: 'weekly' as const,
+        priority: 0.6,
+      })),
+    ];
+  } catch {
+    titleRoutes = [];
+  }
+
+  return [...coreRoutes, ...genreRoutes, ...titleRoutes];
 }
