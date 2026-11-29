@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Loader2,
   Minimize2,
-  Maximize2,
   ArrowLeft,
   RotateCcw,
   AlertCircle,
@@ -165,7 +164,6 @@ export function VidSrcPlayer({
   };
 
   const closeExpanded = useCallback(() => setIsExpanded(false), []);
-  const toggleExpanded = useCallback(() => setIsExpanded((p) => !p), []);
 
   useEffect(() => {
     if (isPlaying && !isTitleBlocked) {
@@ -406,15 +404,6 @@ export function VidSrcPlayer({
               aria-label="Reload Stream"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={toggleExpanded}
-              className="nf-focus flex h-8 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 text-slate-300 transition-all hover:border-white/20 hover:bg-white/[0.08] hover:text-white cursor-pointer"
-              title="Fullscreen"
-              aria-label="Enter fullscreen"
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-              <span className="text-xs font-semibold hidden sm:inline">Fullscreen</span>
             </button>
           </div>
         </div>
