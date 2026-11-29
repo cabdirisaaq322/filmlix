@@ -2,11 +2,12 @@
 
 import { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Play, History } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, History, Trash2 } from 'lucide-react';
 import { getPosterUrl } from '@/lib/tmdb';
 import {
   getContinueWatchingSnapshot,
   subscribeContinueWatching,
+  clearContinueWatching,
   SERVER_CONTINUE_SNAPSHOT,
 } from '@/lib/history';
 import { useSyncExternalStore } from 'react';
@@ -48,6 +49,15 @@ export function ContinueWatchingRow() {
         <h2 className="text-[18px] font-bold tracking-tight text-white md:text-[21px]">
           Jump Back In
         </h2>
+        <button
+          onClick={clearContinueWatching}
+          className="nf-focus ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 cursor-pointer"
+          title="Clear watch history"
+          aria-label="Clear watch history"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Clear</span>
+        </button>
       </div>
 
       <div className="relative">

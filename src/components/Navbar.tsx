@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Trash2, Trophy, Film, Send, Menu, X, Sparkles, Heart } from 'lucide-react';
+import { Search, Trash2, Trophy, Film, Send, Menu, X, Heart } from 'lucide-react';
 import { clearContinueWatching } from '@/lib/history';
 import { cn } from '@/lib/utils';
 
@@ -181,7 +181,7 @@ export function Navbar() {
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-5">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-600/20 text-[#e50914]">
-              <Sparkles className="h-4 w-4" />
+              <Menu className="h-4 w-4" />
             </span>
             <span className="text-[16px] font-bold tracking-tight text-white">Menu</span>
           </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { AlertCircle, Film } from 'lucide-react';
 import { signIn } from '@/lib/auth';
 
 export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
@@ -27,7 +27,7 @@ export function AdminLogin({ onSuccess }: { onSuccess: () => void }) {
       <div className="w-full max-w-md">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="mb-6 flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#e50914] to-[#b20710] text-white"><Sparkles className="h-5 w-5" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#e50914] to-[#b20710] text-white"><Film className="h-5 w-5" /></span>
             <span className="text-xl font-extrabold tracking-tight text-white">FilmFlix</span>
           </div>
           <h2 className="mb-2 text-2xl font-bold text-white">Admin Sign In</h2>

@@ -10,7 +10,6 @@ import {
   Star,
   ChevronDown,
   Layers,
-  Sparkles,
   ArrowLeft,
   Download,
   Film,
@@ -371,7 +370,7 @@ export function WatchPageClient({
                 : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
             )}
           >
-            <Sparkles className="h-4 w-4" /> More Like This
+            <Layers className="h-4 w-4" /> More Like This
           </button>
           <button
             onClick={() => setActiveTab('trailers')}

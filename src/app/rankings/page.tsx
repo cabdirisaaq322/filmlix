@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { Trophy, Play, Star, Calendar, TrendingUp, Sparkles, Award } from 'lucide-react';
+import { Trophy, Play, Star, Calendar, TrendingUp, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getTop10Rankings, RankingPeriod, RankingMedia, getPosterUrl } from '@/lib/tmdb';
 

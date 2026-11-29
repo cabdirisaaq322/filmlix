@@ -3,7 +3,7 @@ import { MediaGrid } from './MediaGrid';
 import { FilterBar } from './FilterBar';
 import { Pagination } from './Pagination';
 import { BackButton } from './BackButton';
-import { SearchX, Sparkles } from 'lucide-react';
+import { SearchX, Film } from 'lucide-react';
 import type { MediaItem, GenreOption, SortOption } from '@/lib/tmdb';
 
 interface BrowseShellProps {
@@ -51,7 +51,7 @@ export function BrowseShell({
           <div className="flex items-center gap-2">
             {showCatalogueLabel && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-600/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-red-300 backdrop-blur-md">
-                <Sparkles className="h-3 w-3 text-red-400" />
+                <Film className="h-3 w-3 text-red-400" />
                 Catalogue
               </span>
             )}

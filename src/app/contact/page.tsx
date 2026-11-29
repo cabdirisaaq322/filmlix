@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { Mail, Send, ShieldAlert, Clock, Sparkles } from 'lucide-react';
+import { Mail, Send, ShieldAlert, Clock } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Contact Support — FilmFlix',
@@ -26,7 +26,7 @@ export default function Contact() {
       <div className="space-y-6">
         <section className="rounded-3xl border border-white/[0.08] bg-white/[0.02] p-6 backdrop-blur-xl md:p-8 space-y-6">
           <h2 className="text-lg font-bold text-white flex items-center gap-2.5">
-            <Sparkles className="h-4 w-4 text-[#e50914]" />
+            <Mail className="h-4 w-4 text-[#e50914]" />
             Official Communication Channels
           </h2>
 

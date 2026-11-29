@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
-import { Play, ChevronLeft, ChevronRight, Info, Star, Sparkles } from 'lucide-react';
+import { Play, ChevronLeft, ChevronRight, Info, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getBackdropUrl } from '@/lib/tmdb';
 

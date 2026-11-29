@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Heart, Play, Trash2, Clapperboard, Sparkles } from 'lucide-react';
+import { Heart, Play, Trash2, Clapperboard } from 'lucide-react';
 import { getFavoritesSnapshot, subscribeFavorites, removeFavorite, type FavoriteItem } from '@/lib/favorites';
 import { getPosterUrl } from '@/lib/tmdb';
 
@@ -19,7 +19,7 @@ export default function FavoritesPage() {
       <header className="mb-8 space-y-3">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-600/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-red-300 backdrop-blur-md">
-            <Sparkles className="h-3 w-3 text-red-400" />
+            <Heart className="h-3 w-3 text-red-400" />
             Personal Collection
           </span>
           {items.length > 0 && (
