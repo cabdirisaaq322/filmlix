@@ -8,6 +8,7 @@ import {
   RotateCcw,
   AlertCircle,
   Play,
+  Info,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBlockedMovieIds } from '@/lib/blocklist-client';
@@ -70,31 +71,13 @@ const SERVERS: StreamServer[] = [
         : `https://vidsrc.pm/embed/movie/${tmdbId}`,
   },
   {
-    id: 'vidcore',
-    name: 'Server 4',
-    badge: 'Multi-Audio',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidcore.org/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidcore.org/embed/movie/${tmdbId}`,
-  },
-  {
     id: 'vidsrc-party',
-    name: 'Server 5',
+    name: 'Server 4',
     badge: 'Direct Stream',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
         : `https://vidsrc.party/embed/movie/${tmdbId}`,
-  },
-  {
-    id: 'smashystream',
-    name: 'Server 6',
-    badge: 'Standard',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&s=${season}&e=${episode}`
-        : `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`,
   },
 ];
 
@@ -376,6 +359,13 @@ export function VidSrcPlayer({
             );
           })}
         </div>
+        <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+          <span>
+            Having trouble with a stream? Switch to another server above — every server is a
+            separate provider, so if one is down or buffering, the next one usually works instantly.
+          </span>
+        </p>
       </div>
 
       {/* CONTROL BAR */}
