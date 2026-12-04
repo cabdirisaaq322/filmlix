@@ -18,52 +18,36 @@ interface Server {
 
 const SERVERS: Server[] = [
   {
-    id: 'nxsha',
-    name: 'Naruto',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
-        : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
-  },
-  {
     id: 'moviesapi',
-    name: 'Boruto',
+    name: 'MoviesAPI',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://moviesapi.to/tv/${tmdbId}/${season}/${episode}`
         : `https://moviesapi.to/movie/${tmdbId}`,
   },
   {
+    id: 'embedwave',
+    name: 'EmbedWave',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://embedwave.cc/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://embedwave.cc/embed/movie/${tmdbId}`,
+  },
+  {
     id: 'vidsrc-pm',
-    name: 'Sasuke',
+    name: 'VidSrc.pm',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
         : `https://vidsrc.pm/embed/movie/${tmdbId}`,
   },
   {
-    id: 'vidcore',
-    name: 'Hinata',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidcore.org/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidcore.org/embed/movie/${tmdbId}`,
-  },
-  {
     id: 'vidsrc-party',
-    name: 'Sarada',
+    name: 'VidSrc.party',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
         : `https://vidsrc.party/embed/movie/${tmdbId}`,
-  },
-  {
-    id: 'smashystream',
-    name: 'Sakura',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}&s=${season}&e=${episode}`
-        : `https://embed.smashystream.com/playere.php?tmdb=${tmdbId}`,
   },
 ];
 
@@ -71,7 +55,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const typeParam = searchParams.get('type') === 'tv' ? 'tv' : 'movie';
   const idParam = parseInt(searchParams.get('id') || '', 10);
-  const serverParam = searchParams.get('server') || 'nxsha';
+  const serverParam = searchParams.get('server') || 'moviesapi';
   const season = parseInt(searchParams.get('season') || '1', 10);
   const episode = parseInt(searchParams.get('episode') || '1', 10);
 

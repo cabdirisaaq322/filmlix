@@ -53,13 +53,13 @@ const SERVERS: StreamServer[] = [
         : `https://moviesapi.to/movie/${tmdbId}`,
   },
   {
-    id: 'nxsha',
+    id: 'embedwave',
     name: 'Server 2',
-    badge: '1080p Ultra',
+    badge: 'HD Stream',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
-        : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
+        ? `https://embedwave.cc/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://embedwave.cc/embed/movie/${tmdbId}`,
   },
   {
     id: 'vidsrc-pm',
@@ -125,6 +125,12 @@ export function VidSrcPlayer({
     setIsLoading(true);
     setError(null);
     setReloadNonce((n) => n + 1);
+    // Fallback: hide spinner if iframe doesn't fire onLoad within 8s
+    setTimeout(() => {
+      if (!loadedRef.current) {
+        setIsLoading(false);
+      }
+    }, 8000);
   }, []);
 
   const handleReload = useCallback(() => {
@@ -132,6 +138,12 @@ export function VidSrcPlayer({
     setIsLoading(true);
     setError(null);
     setReloadNonce((n) => n + 1);
+    // Fallback: hide spinner if iframe doesn't fire onLoad within 8s
+    setTimeout(() => {
+      if (!loadedRef.current) {
+        setIsLoading(false);
+      }
+    }, 8000);
   }, []);
 
   const handleIframeLoad = () => {
@@ -241,7 +253,7 @@ export function VidSrcPlayer({
                 className="absolute inset-0 h-full w-full border-0"
                 loading="eager"
                 referrerPolicy="no-referrer"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock"
                 allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                 allowFullScreen
                 onLoad={handleIframeLoad}
@@ -294,9 +306,6 @@ export function VidSrcPlayer({
           {isPlaying && !isTitleBlocked && isLoading && !error && (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black">
               <div className="h-12 w-12 rounded-full border-4 border-red-600/20 border-t-[#e50914] animate-spin" />
-              <p className="mt-4 text-xs font-bold tracking-widest text-slate-400 uppercase">
-                Connecting Stream
-              </p>
             </div>
           )}
 

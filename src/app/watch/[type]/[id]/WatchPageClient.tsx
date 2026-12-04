@@ -11,7 +11,6 @@ import {
   ChevronDown,
   Layers,
   ArrowLeft,
-  Download,
   Film,
   Tv,
   Calendar,
@@ -204,7 +203,8 @@ export function WatchPageClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
+    <>
+      <div className="min-h-screen bg-[#000000] text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
       {/* STICKY SUB-HEADER */}
       <div className="border-b border-white/[0.08] bg-[#000000]/90 backdrop-blur-md">
         <div className="nf-row-pad flex items-center justify-between gap-3 px-4 sm:px-6 py-2">
@@ -334,12 +334,6 @@ export function WatchPageClient({
               >
                 <Share2 className="h-5 w-5" />
               </button>
-              <button
-                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-md transition-all hover:border-white/60 hover:bg-black/80 hover:scale-105 cursor-pointer"
-                title="Download"
-              >
-                <Download className="h-5 w-5" />
-              </button>
             </div>
           </div>
         </div>
@@ -390,24 +384,32 @@ export function WatchPageClient({
       {type === 'tv' && seasons.length > 0 && (
         <div className="nf-row-pad">
           <div className="md:max-w-6xl md:mx-auto">
-            <div className="relative">
-              <select
-                value={selectedSeason}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setSelectedSeason(val);
-                  setSelectedEpisode(1);
-                  setIsPlaying(false);
-                }}
-                className="nf-focus appearance-none rounded-xl border border-white/20 bg-[#161725] py-2.5 pl-4 pr-10 text-sm font-bold text-white hover:border-white/40 cursor-pointer shadow-lg w-full sm:w-auto"
-              >
-                {seasons.map((s) => (
-                  <option key={s.season_number} value={s.season_number} className="bg-[#12131e] text-white">
-                    Season {s.season_number} ({s.episode_count} Episodes)
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <h3 className="text-[16px] font-bold text-white flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#e50914]" />
+                Episodes
+              </h3>
+              <div className="w-full sm:w-auto">
+                <div className="relative">
+                  <select
+                    value={selectedSeason}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setSelectedSeason(val);
+                      setSelectedEpisode(1);
+                      setIsPlaying(false);
+                    }}
+                    className="nf-focus appearance-none w-full sm:w-auto rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:border-zinc-600 cursor-pointer shadow-lg"
+                  >
+                    {seasons.map((s) => (
+                      <option key={s.season_number} value={s.season_number} className="bg-zinc-900 text-white">
+                        Season {s.season_number} ({s.episode_count} Episodes)
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -421,14 +423,14 @@ export function WatchPageClient({
               <p className="text-sm text-slate-400 py-6">No seasons available.</p>
             )}
             {loadingEpisodes && (
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-zinc-800/80">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="flex gap-4 py-5 animate-pulse">
-                    <div className="w-10 h-6 bg-white/[0.05] rounded" />
-                    <div className="w-40 h-24 bg-white/[0.05] rounded-xl" />
-                    <div className="flex-1 space-y-2">
-                      <div className="w-1/3 h-5 bg-white/[0.05] rounded" />
-                      <div className="w-full h-4 bg-white/[0.05] rounded" />
+                  <div key={i} className="flex items-center gap-3 py-3.5 px-2 sm:py-5 sm:px-4 animate-pulse">
+                    <div className="hidden sm:block text-xl md:text-2xl font-medium text-zinc-400 w-8 text-center flex-shrink-0">01</div>
+                    <div className="w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md bg-zinc-900 flex-shrink-0" />
+                    <div className="flex-1 min-w-0 ml-3 sm:ml-4 space-y-1.5">
+                      <div className="h-5 w-1/3 bg-zinc-800 rounded" />
+                      <div className="h-4 w-full bg-zinc-800 rounded" />
                     </div>
                   </div>
                 ))}
@@ -438,61 +440,58 @@ export function WatchPageClient({
               <p className="text-sm text-slate-400 py-6">No episodes found for Season {selectedSeason}.</p>
             )}
             {!loadingEpisodes && seasonEpisodes.length > 0 && (
-              <div
-                className={cn(
-                  'flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-3',
-                  type === 'tv' ? '' : ''
-                )}
-              >
+              <div className="flex flex-col divide-y divide-zinc-800/80">
                 {seasonEpisodes.map((ep) => {
                   const isCurrent = ep.episode_number === selectedEpisode;
                   const epUrl = getBackdropUrl(ep.still_path, 'w342');
+                  const runtime = ep.runtime ? `${ep.runtime}m` : '';
                   return (
                     <button
                       key={ep.id}
                       onClick={() => handleEpisodeSelect(selectedSeason, ep.episode_number)}
                       className={cn(
-                        'group relative overflow-hidden rounded-xl bg-[#141522] border transition-all duration-200 cursor-pointer',
+                        'group relative flex items-start gap-3 py-3.5 px-2 sm:py-5 sm:px-4 transition-colors rounded-md cursor-pointer',
                         isCurrent
-                          ? 'border-red-500/50 bg-red-600/10 shadow-[0_0_20px_rgba(229,9,20,0.15)]'
-                          : 'border-white/[0.08] hover:border-white/20 hover:bg-white/[0.03] hover:-translate-y-1'
+                          ? 'bg-zinc-800/60'
+                          : 'hover:bg-zinc-900/70'
                       )}
                     >
-                      <div className="relative aspect-[16/9] w-full overflow-hidden">
+                      <span className="hidden sm:block text-xl md:text-2xl font-medium text-zinc-400 w-8 text-center flex-shrink-0">
+                        {ep.episode_number}
+                      </span>
+                      <div className="relative w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md overflow-hidden flex-shrink-0 bg-zinc-900">
                         <img
                           src={epUrl}
                           alt=""
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           loading="lazy"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                        <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
-                          {ep.runtime ? `${ep.runtime}m` : '45m'}
-                        </span>
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-xl">
-                            <Play className="ml-0.5 h-5 w-5 fill-current" />
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
+                            <Play className="ml-0.5 h-4 w-4 fill-current" />
                           </span>
                         </div>
                         {isCurrent && (
-                          <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e50914] px-2 py-0.5 text-[9px] font-bold text-white uppercase">
-                            Now Playing
-                          </span>
+                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600" />
                         )}
                       </div>
-                      <div className="p-3">
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="w-6 shrink-0 text-xs font-bold text-slate-400 group-hover/ep:text-white">
-                            {ep.episode_number}
-                          </span>
-                          <span className="text-xs font-semibold text-slate-400 shrink-0">
-                            {ep.runtime ? `${ep.runtime}m` : ''}
-                          </span>
+                      <div className="flex-1 min-w-0 ml-3 sm:ml-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className={cn(
+                            'truncate text-white font-semibold text-sm sm:text-base line-clamp-1',
+                            isCurrent && 'text-red-400'
+                          )}>
+                            <span className="sm:hidden text-zinc-400 mr-1">{ep.episode_number}.</span>
+                            {ep.name}
+                          </h3>
+                          {runtime && (
+                            <span className="text-xs sm:text-sm text-zinc-400 font-medium flex-shrink-0 ml-2 sm:ml-4">
+                              {runtime}
+                            </span>
+                          )}
                         </div>
-                        <h3 className="text-sm font-bold text-white group-hover/ep:text-red-400 transition-colors leading-tight">
-                          {ep.name}
-                        </h3>
-                        <p className="text-[11px] text-slate-400 line-clamp-3 mt-1">
+                        <p className="mt-1 sm:mt-1.5 line-clamp-2 text-xs sm:text-sm text-zinc-400 leading-relaxed">
                           {ep.overview || 'Episode description unavailable.'}
                         </p>
                       </div>
@@ -553,5 +552,6 @@ export function WatchPageClient({
         )}
       </div>
     </div>
+    </>
   );
 }
