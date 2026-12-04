@@ -53,17 +53,26 @@ const SERVERS: StreamServer[] = [
         : `https://moviesapi.to/movie/${tmdbId}`,
   },
   {
-    id: 'embedwave',
+    id: 'cinesrc',
     name: 'Server 2',
-    badge: 'HD Stream',
+    badge: 'Premium',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://embedwave.cc/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://embedwave.cc/embed/movie/${tmdbId}`,
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'nxsha',
+    name: 'Server 3',
+    badge: '1080p Ultra',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
+        : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
   },
   {
     id: 'vidsrc-pm',
-    name: 'Server 3',
+    name: 'Server 4',
     badge: 'Backup Fast',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
@@ -72,7 +81,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'vidsrc-party',
-    name: 'Server 4',
+    name: 'Server 5',
     badge: 'Direct Stream',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'

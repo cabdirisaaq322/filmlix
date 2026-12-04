@@ -26,12 +26,20 @@ const SERVERS: Server[] = [
         : `https://moviesapi.to/movie/${tmdbId}`,
   },
   {
-    id: 'embedwave',
-    name: 'EmbedWave',
+    id: 'cinesrc',
+    name: 'CineSrc',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://embedwave.cc/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://embedwave.cc/embed/movie/${tmdbId}`,
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'nxsha',
+    name: 'Nxsha',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
+        : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
   },
   {
     id: 'vidsrc-pm',
