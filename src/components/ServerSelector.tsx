@@ -62,17 +62,10 @@ const DEFAULT_SERVERS: ServerDef[] = [
   },
   {
     name: 'Server 7',
-    getUrl: (ctx) =>
-      ctx.type === 'movie'
-        ? `https://nhdapi.com/movie/${ctx.id}`
-        : `https://nhdapi.com/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
-  },
-  {
-    name: 'Server 8',
     getUrl: (ctx) => (ctx.trailerKey ? `https://www.youtube-nocookie.com/embed/${ctx.trailerKey}` : null),
   },
   {
-    name: 'Server 9',
+    name: 'Server 8',
     getUrl: (ctx) => (ctx.archiveId ? `https://archive.org/embed/${ctx.archiveId}` : null),
   },
 ];

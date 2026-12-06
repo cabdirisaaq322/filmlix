@@ -50,16 +50,8 @@ const SERVERS: Server[] = [
         : `https://vidsrc.pm/embed/movie/${tmdbId}`,
   },
   {
-    id: 'nhdapi',
-    name: 'Server 5',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://nhdapi.com/tv/${tmdbId}/${season}/${episode}`
-        : `https://nhdapi.com/movie/${tmdbId}`,
-  },
-  {
     id: 'vidsrc-party',
-    name: 'Server 6',
+    name: 'Server 5',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`

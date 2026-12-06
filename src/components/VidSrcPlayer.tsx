@@ -80,17 +80,8 @@ const SERVERS: StreamServer[] = [
         : `https://vidsrc.pm/embed/movie/${tmdbId}`,
   },
   {
-    id: 'nhdapi',
-    name: 'Server 5',
-    badge: 'NHDAPI',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://nhdapi.com/tv/${tmdbId}/${season}/${episode}`
-        : `https://nhdapi.com/movie/${tmdbId}`,
-  },
-  {
     id: 'vidsrc-party',
-    name: 'Server 6',
+    name: 'Server 5',
     badge: 'Direct Stream',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
