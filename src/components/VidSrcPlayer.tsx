@@ -44,17 +44,8 @@ const BLOCKLISTED_MOVIE_IDS = new Set([64689, 5038]);
 
 const SERVERS: StreamServer[] = [
   {
-    id: 'moviesapi',
-    name: 'Server 1',
-    badge: 'HD High Speed',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://moviesapi.to/tv/${tmdbId}/${season}/${episode}`
-        : `https://moviesapi.to/movie/${tmdbId}`,
-  },
-  {
     id: 'cinesrc',
-    name: 'Server 2',
+    name: 'Server 1',
     badge: 'Premium',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
@@ -63,7 +54,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'nxsha',
-    name: 'Server 3',
+    name: 'Server 2',
     badge: '1080p Ultra',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
@@ -72,7 +63,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'vidsrc-pm',
-    name: 'Server 4',
+    name: 'Server 3',
     badge: 'Backup Fast',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
@@ -81,12 +72,30 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'vidsrc-party',
-    name: 'Server 5',
+    name: 'Server 4',
     badge: 'Direct Stream',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
         : `https://vidsrc.party/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'nhdapi',
+    name: 'Server 5 (NHDAPI)',
+    badge: 'NHDAPI',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://nhdapi.com/tv/${tmdbId}/${season}/${episode}`
+        : `https://nhdapi.com/movie/${tmdbId}`,
+  },
+  {
+    id: 'bingeapi',
+    name: 'Server 6 (BingeAPI)',
+    badge: 'BingeAPI',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://bingeapi.st/embed/movie/${tmdbId}`,
   },
 ];
 
@@ -109,7 +118,7 @@ export function VidSrcPlayer({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [selectedServerId, setSelectedServerId] = useState('moviesapi');
+  const [selectedServerId, setSelectedServerId] = useState('cinesrc');
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isPlaying = playingProp;
@@ -245,14 +254,6 @@ export function VidSrcPlayer({
             </div>
           </div>
           <div className="relative flex-1 w-full h-full">
-            {!src && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black">
-                <div className="h-12 w-12 rounded-full border-4 border-red-600/20 border-t-[#e50914] animate-spin" />
-                <p className="mt-4 text-xs font-bold tracking-widest text-slate-400 uppercase">
-                  Connecting Stream
-                </p>
-              </div>
-            )}
             {src && (
               <iframe
                 key={reloadNonce}
@@ -312,12 +313,6 @@ export function VidSrcPlayer({
             </div>
           )}
 
-          {isPlaying && !isTitleBlocked && isLoading && !error && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black">
-              <div className="h-12 w-12 rounded-full border-4 border-red-600/20 border-t-[#e50914] animate-spin" />
-            </div>
-          )}
-
           {isPlaying && !isTitleBlocked && error && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/95">
               <div className="flex max-w-md flex-col items-center gap-3 p-6 text-center">
@@ -325,7 +320,7 @@ export function VidSrcPlayer({
                 <p className="text-sm text-slate-200">{error}</p>
                 <button
                   onClick={() =>
-                    handleSelectServer(selectedServerId === 'moviesapi' ? 'nxsha' : 'moviesapi')
+                    handleSelectServer(selectedServerId === 'nxsha' ? 'cinesrc' : 'nxsha')
                   }
                   className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-[#e50914] px-3 py-1 text-[11px] font-bold text-white hover:bg-red-700 transition-colors cursor-pointer"
                 >
