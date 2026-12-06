@@ -40,11 +40,11 @@ const DEFAULT_SERVERS: ServerDef[] = [
         : `https://vidcore.org/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'VidSrc',
+    name: 'CineSrc',
     getUrl: (ctx) =>
       ctx.type === 'movie'
-        ? `https://vidsrc.party/embed/movie/${ctx.id}`
-        : `https://vidsrc.party/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
+        ? `https://cinesrc.st/embed/movie/${ctx.id}`
+        : `https://cinesrc.st/embed/tv/${ctx.id}?s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
     name: 'SmashyStream',
@@ -54,11 +54,11 @@ const DEFAULT_SERVERS: ServerDef[] = [
         : `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}&s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
-    name: 'CineSrc',
+    name: 'VidSrc',
     getUrl: (ctx) =>
       ctx.type === 'movie'
-        ? `https://cinesrc.st/embed/movie/${ctx.id}`
-        : `https://cinesrc.st/embed/tv/${ctx.id}?s=${ctx.season || 1}&e=${ctx.episode || 1}`,
+        ? `https://vidsrc.party/embed/movie/${ctx.id}`
+        : `https://vidsrc.party/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
     name: 'NHDAPI',

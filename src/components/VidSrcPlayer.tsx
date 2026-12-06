@@ -71,13 +71,13 @@ const SERVERS: StreamServer[] = [
         : `https://vidsrc.pm/embed/movie/${tmdbId}`,
   },
   {
-    id: 'vidsrc-party',
+    id: 'cinesrc',
     name: 'Server 4',
-    badge: 'Direct Stream',
+    badge: 'Premium',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidsrc.party/embed/movie/${tmdbId}`,
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
   {
     id: 'nhdapi',
@@ -89,13 +89,13 @@ const SERVERS: StreamServer[] = [
         : `https://nhdapi.com/movie/${tmdbId}`,
   },
   {
-    id: 'cinesrc',
+    id: 'vidsrc-party',
     name: 'Server 6',
-    badge: 'Premium',
+    badge: 'Direct Stream',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
-        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+        ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://vidsrc.party/embed/movie/${tmdbId}`,
   },
 ];
 

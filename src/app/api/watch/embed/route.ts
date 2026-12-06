@@ -42,12 +42,12 @@ const SERVERS: Server[] = [
         : `https://vidsrc.pm/embed/movie/${tmdbId}`,
   },
   {
-    id: 'vidsrc-party',
-    name: 'VidSrc.party',
+    id: 'cinesrc',
+    name: 'CineSrc',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidsrc.party/embed/movie/${tmdbId}`,
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
   {
     id: 'nhdapi',
@@ -58,12 +58,12 @@ const SERVERS: Server[] = [
         : `https://nhdapi.com/movie/${tmdbId}`,
   },
   {
-    id: 'cinesrc',
-    name: 'CineSrc',
+    id: 'vidsrc-party',
+    name: 'VidSrc.party',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
-        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+        ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://vidsrc.party/embed/movie/${tmdbId}`,
   },
 ];
 
