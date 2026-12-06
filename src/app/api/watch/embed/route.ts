@@ -19,7 +19,7 @@ interface Server {
 const SERVERS: Server[] = [
   {
     id: 'bingeapi',
-    name: 'BingeAPI',
+    name: 'Server 1',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
@@ -27,31 +27,31 @@ const SERVERS: Server[] = [
   },
   {
     id: 'nxsha',
-    name: 'Nxsha',
+    name: 'Server 2',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
         : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
   },
   {
-    id: 'vidsrc-pm',
-    name: 'VidSrc.pm',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidsrc.pm/embed/movie/${tmdbId}`,
-  },
-  {
     id: 'cinesrc',
-    name: 'CineSrc',
+    name: 'Server 3',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
         : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
   {
+    id: 'vidsrc-pm',
+    name: 'Server 4',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://vidsrc.pm/embed/movie/${tmdbId}`,
+  },
+  {
     id: 'nhdapi',
-    name: 'NHDAPI',
+    name: 'Server 5',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://nhdapi.com/tv/${tmdbId}/${season}/${episode}`
@@ -59,7 +59,7 @@ const SERVERS: Server[] = [
   },
   {
     id: 'vidsrc-party',
-    name: 'VidSrc.party',
+    name: 'Server 6',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`

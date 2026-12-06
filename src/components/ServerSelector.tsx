@@ -19,60 +19,60 @@ interface ServerDef {
 
 const DEFAULT_SERVERS: ServerDef[] = [
   {
-    name: 'BingeAPI',
+    name: 'Server 1',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://bingeapi.st/embed/movie/${ctx.id}`
         : `https://bingeapi.st/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'VidSrc.pm',
+    name: 'Server 2',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://vidsrc.pm/embed/movie/${ctx.id}`
         : `https://vidsrc.pm/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'VidCore',
-    getUrl: (ctx) =>
-      ctx.type === 'movie'
-        ? `https://vidcore.org/embed/movie/${ctx.id}`
-        : `https://vidcore.org/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
-  },
-  {
-    name: 'CineSrc',
+    name: 'Server 3',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://cinesrc.st/embed/movie/${ctx.id}`
         : `https://cinesrc.st/embed/tv/${ctx.id}?s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
-    name: 'SmashyStream',
+    name: 'Server 4',
+    getUrl: (ctx) =>
+      ctx.type === 'movie'
+        ? `https://vidcore.org/embed/movie/${ctx.id}`
+        : `https://vidcore.org/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
+  },
+  {
+    name: 'Server 5',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}`
         : `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}&s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
-    name: 'VidSrc',
+    name: 'Server 6',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://vidsrc.party/embed/movie/${ctx.id}`
         : `https://vidsrc.party/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'NHDAPI',
+    name: 'Server 7',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://nhdapi.com/movie/${ctx.id}`
         : `https://nhdapi.com/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'Trailer',
+    name: 'Server 8',
     getUrl: (ctx) => (ctx.trailerKey ? `https://www.youtube-nocookie.com/embed/${ctx.trailerKey}` : null),
   },
   {
-    name: 'Archive',
+    name: 'Server 9',
     getUrl: (ctx) => (ctx.archiveId ? `https://archive.org/embed/${ctx.archiveId}` : null),
   },
 ];

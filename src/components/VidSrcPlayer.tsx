@@ -62,17 +62,8 @@ const SERVERS: StreamServer[] = [
         : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
   },
   {
-    id: 'vidsrc-pm',
-    name: 'Server 3',
-    badge: 'Backup Fast',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidsrc.pm/embed/movie/${tmdbId}`,
-  },
-  {
     id: 'cinesrc',
-    name: 'Server 4',
+    name: 'Server 3',
     badge: 'Premium',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
@@ -80,8 +71,17 @@ const SERVERS: StreamServer[] = [
         : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
   {
+    id: 'vidsrc-pm',
+    name: 'Server 4',
+    badge: 'Backup Fast',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://vidsrc.pm/embed/movie/${tmdbId}`,
+  },
+  {
     id: 'nhdapi',
-    name: 'Server 5 (NHDAPI)',
+    name: 'Server 5',
     badge: 'NHDAPI',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
