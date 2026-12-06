@@ -367,7 +367,6 @@ export function VidSrcPlayer({
                 className={serverButtonClasses(active)}
               >
                 <span>{server.name}</span>
-                <span className="text-[10px] font-normal opacity-70">{server.badge}</span>
               </button>
             );
           })}
@@ -386,9 +385,6 @@ export function VidSrcPlayer({
         <div className="flex items-center gap-2 text-xs">
           <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" aria-hidden="true" />
           <span className="font-bold text-white">{selectedServer.name}</span>
-          <span className="ml-1 font-medium text-slate-400 hidden sm:inline">
-            ({selectedServer.badge})
-          </span>
         </div>
         <div className="flex items-center gap-2">
           {hasNextEpisode && onNextEpisode && (
