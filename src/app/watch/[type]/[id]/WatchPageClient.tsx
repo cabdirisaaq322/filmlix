@@ -10,7 +10,6 @@ import {
   Star,
   ChevronDown,
   Layers,
-  ArrowLeft,
   Film,
   Tv,
   Calendar,
@@ -205,38 +204,8 @@ export function WatchPageClient({
   return (
     <>
       <div className="min-h-screen bg-[#000000] text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
-      {/* STICKY SUB-HEADER */}
-      <div className="border-b border-white/[0.08] bg-[#000000]/90 backdrop-blur-md">
-        <div className="nf-row-pad flex items-center justify-between gap-3 px-4 sm:px-6 py-2">
-          <Link
-            href="/"
-            className="nf-focus inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Back to Browse</span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleToggleFavorite}
-              className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-md transition-all hover:border-white/60 hover:bg-black/80 hover:scale-105 cursor-pointer"
-              title={isFav ? 'Remove from My List' : 'Add to My List'}
-            >
-              {isFav ? <Check className="h-5 w-5 text-emerald-400" /> : <Plus className="h-5 w-5" />}
-            </button>
-            <button
-              onClick={handleShare}
-              className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-md transition-all hover:border-white/60 hover:bg-black/80 hover:scale-105 cursor-pointer"
-              title="Share Title"
-            >
-              <Share2 className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* PLAYER / HERO CONTAINER */}
-      <div ref={playerSectionRef} className={cn('nf-row-pad pt-2', 'md:max-w-6xl md:mx-auto')}>
+      <div ref={playerSectionRef} className={cn('nf-row-pad bg-black px-4 sm:px-6 pt-2', 'md:max-w-6xl md:mx-auto')}>
         <VidSrcPlayer
           type={type}
           tmdbId={tmdbId}

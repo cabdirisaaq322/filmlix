@@ -19,11 +19,11 @@ interface ServerDef {
 
 const DEFAULT_SERVERS: ServerDef[] = [
   {
-    name: 'MoviesAPI',
+    name: 'CineSrc',
     getUrl: (ctx) =>
       ctx.type === 'movie'
-        ? `https://moviesapi.to/movie/${ctx.id}`
-        : `https://moviesapi.to/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
+        ? `https://cinesrc.st/embed/movie/${ctx.id}`
+        : `https://cinesrc.st/embed/tv/${ctx.id}?s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
     name: 'VidSrc.pm',
@@ -52,6 +52,20 @@ const DEFAULT_SERVERS: ServerDef[] = [
       ctx.type === 'movie'
         ? `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}`
         : `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}&s=${ctx.season || 1}&e=${ctx.episode || 1}`,
+  },
+  {
+    name: 'BingeAPI',
+    getUrl: (ctx) =>
+      ctx.type === 'movie'
+        ? `https://bingeapi.st/embed/movie/${ctx.id}`
+        : `https://bingeapi.st/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
+  },
+  {
+    name: 'NHDAPI',
+    getUrl: (ctx) =>
+      ctx.type === 'movie'
+        ? `https://nhdapi.com/movie/${ctx.id}`
+        : `https://nhdapi.com/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
     name: 'Trailer',

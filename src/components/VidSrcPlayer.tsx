@@ -245,14 +245,6 @@ export function VidSrcPlayer({
             </div>
           </div>
           <div className="relative flex-1 w-full h-full">
-            {!src && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black">
-                <div className="h-12 w-12 rounded-full border-4 border-red-600/20 border-t-[#e50914] animate-spin" />
-                <p className="mt-4 text-xs font-bold tracking-widest text-slate-400 uppercase">
-                  Connecting Stream
-                </p>
-              </div>
-            )}
             {src && (
               <iframe
                 key={reloadNonce}
@@ -309,12 +301,6 @@ export function VidSrcPlayer({
                   <Play className="ml-1 h-8 w-8 fill-current" />
                 </div>
               </button>
-            </div>
-          )}
-
-          {isPlaying && !isTitleBlocked && isLoading && !error && (
-            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black">
-              <div className="h-12 w-12 rounded-full border-4 border-red-600/20 border-t-[#e50914] animate-spin" />
             </div>
           )}
 
