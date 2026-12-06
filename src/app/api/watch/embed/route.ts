@@ -18,12 +18,12 @@ interface Server {
 
 const SERVERS: Server[] = [
   {
-    id: 'cinesrc',
-    name: 'CineSrc',
+    id: 'bingeapi',
+    name: 'BingeAPI',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
-        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+        ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://bingeapi.st/embed/movie/${tmdbId}`,
   },
   {
     id: 'nxsha',
@@ -58,12 +58,12 @@ const SERVERS: Server[] = [
         : `https://nhdapi.com/movie/${tmdbId}`,
   },
   {
-    id: 'bingeapi',
-    name: 'BingeAPI',
+    id: 'cinesrc',
+    name: 'CineSrc',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://bingeapi.st/embed/movie/${tmdbId}`,
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
 ];
 
@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const typeParam = searchParams.get('type') === 'tv' ? 'tv' : 'movie';
   const idParam = parseInt(searchParams.get('id') || '', 10);
-  const serverParam = searchParams.get('server') || 'cinesrc';
+  const serverParam = searchParams.get('server') || 'bingeapi';
   const season = parseInt(searchParams.get('season') || '1', 10);
   const episode = parseInt(searchParams.get('episode') || '1', 10);
 

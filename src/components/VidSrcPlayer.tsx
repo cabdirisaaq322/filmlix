@@ -44,13 +44,13 @@ const BLOCKLISTED_MOVIE_IDS = new Set([64689, 5038]);
 
 const SERVERS: StreamServer[] = [
   {
-    id: 'cinesrc',
+    id: 'bingeapi',
     name: 'Server 1',
-    badge: 'Premium',
+    badge: 'BingeAPI',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
-        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+        ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://bingeapi.st/embed/movie/${tmdbId}`,
   },
   {
     id: 'nxsha',
@@ -89,13 +89,13 @@ const SERVERS: StreamServer[] = [
         : `https://nhdapi.com/movie/${tmdbId}`,
   },
   {
-    id: 'bingeapi',
-    name: 'Server 6 (BingeAPI)',
-    badge: 'BingeAPI',
+    id: 'cinesrc',
+    name: 'Server 6',
+    badge: 'Premium',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://bingeapi.st/embed/movie/${tmdbId}`,
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
 ];
 
@@ -118,7 +118,7 @@ export function VidSrcPlayer({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [selectedServerId, setSelectedServerId] = useState('cinesrc');
+  const [selectedServerId, setSelectedServerId] = useState('bingeapi');
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isPlaying = playingProp;
@@ -320,7 +320,7 @@ export function VidSrcPlayer({
                 <p className="text-sm text-slate-200">{error}</p>
                 <button
                   onClick={() =>
-                    handleSelectServer(selectedServerId === 'cinesrc' ? 'nxsha' : 'cinesrc')
+                    handleSelectServer(selectedServerId === 'bingeapi' ? 'nxsha' : 'bingeapi')
                   }
                   className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-[#e50914] px-3 py-1 text-[11px] font-bold text-white hover:bg-red-700 transition-colors cursor-pointer"
                 >
