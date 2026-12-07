@@ -257,7 +257,7 @@ export function VidSrcPlayer({
                 className="absolute inset-0 h-full w-full border-0"
                 loading="eager"
                 referrerPolicy="no-referrer"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock"
+                {...(selectedServerId === 'vidrift' ? {} : { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock' })}
                 allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                 allowFullScreen
                 onLoad={handleIframeLoad}
@@ -333,7 +333,7 @@ export function VidSrcPlayer({
               style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
               loading="eager"
               referrerPolicy="no-referrer"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock"
+              {...(selectedServerId === 'vidrift' ? {} : { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock' })}
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
               onLoad={handleIframeLoad}
