@@ -30,7 +30,7 @@ interface VidSrcPlayerProps {
 interface StreamServer {
   id: string;
   name: string;
-  badge: string;
+  badge?: string;
   build: (ctx: {
     type: 'movie' | 'tv';
     tmdbId: number;
@@ -44,9 +44,16 @@ const BLOCKLISTED_MOVIE_IDS = new Set([64689, 5038]);
 
 const SERVERS: StreamServer[] = [
   {
-    id: 'bingeapi',
+    id: 'vidrift',
     name: 'Server 1',
-    badge: 'BingeAPI',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://embed.vidrift.net/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'bingeapi',
+    name: 'Server 2',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
@@ -54,8 +61,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'nxsha',
-    name: 'Server 2',
-    badge: '1080p Ultra',
+    name: 'Server 3',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
@@ -63,8 +69,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'cinesrc',
-    name: 'Server 3',
-    badge: 'Premium',
+    name: 'Server 4',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
@@ -72,8 +77,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'vidsrc-pm',
-    name: 'Server 4',
-    badge: 'Backup Fast',
+    name: 'Server 5',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
@@ -81,8 +85,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'vidsrc-party',
-    name: 'Server 5',
-    badge: 'Direct Stream',
+    name: 'Server 6',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
@@ -109,7 +112,7 @@ export function VidSrcPlayer({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [selectedServerId, setSelectedServerId] = useState('bingeapi');
+  const [selectedServerId, setSelectedServerId] = useState('vidrift');
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isPlaying = playingProp;
@@ -311,7 +314,7 @@ export function VidSrcPlayer({
                 <p className="text-sm text-slate-200">{error}</p>
                 <button
                   onClick={() =>
-                    handleSelectServer(selectedServerId === 'bingeapi' ? 'nxsha' : 'bingeapi')
+                    handleSelectServer(selectedServerId === 'vidrift' ? 'bingeapi' : 'vidrift')
                   }
                   className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-[#e50914] px-3 py-1 text-[11px] font-bold text-white hover:bg-red-700 transition-colors cursor-pointer"
                 >

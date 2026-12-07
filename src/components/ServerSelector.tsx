@@ -22,50 +22,57 @@ const DEFAULT_SERVERS: ServerDef[] = [
     name: 'Server 1',
     getUrl: (ctx) =>
       ctx.type === 'movie'
+        ? `https://embed.vidrift.net/embed/movie/${ctx.id}`
+        : `https://embed.vidrift.net/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
+  },
+  {
+    name: 'Server 2',
+    getUrl: (ctx) =>
+      ctx.type === 'movie'
         ? `https://bingeapi.st/embed/movie/${ctx.id}`
         : `https://bingeapi.st/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'Server 2',
+    name: 'Server 3',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://vidsrc.pm/embed/movie/${ctx.id}`
         : `https://vidsrc.pm/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'Server 3',
+    name: 'Server 4',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://cinesrc.st/embed/movie/${ctx.id}`
         : `https://cinesrc.st/embed/tv/${ctx.id}?s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
-    name: 'Server 4',
+    name: 'Server 5',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://vidcore.org/embed/movie/${ctx.id}`
         : `https://vidcore.org/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'Server 5',
+    name: 'Server 6',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}`
         : `https://embed.smashystream.com/playere.php?tmdb=${ctx.id}&s=${ctx.season || 1}&e=${ctx.episode || 1}`,
   },
   {
-    name: 'Server 6',
+    name: 'Server 7',
     getUrl: (ctx) =>
       ctx.type === 'movie'
         ? `https://vidsrc.party/embed/movie/${ctx.id}`
         : `https://vidsrc.party/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
   },
   {
-    name: 'Server 7',
+    name: 'Server 8',
     getUrl: (ctx) => (ctx.trailerKey ? `https://www.youtube-nocookie.com/embed/${ctx.trailerKey}` : null),
   },
   {
-    name: 'Server 8',
+    name: 'Server 9',
     getUrl: (ctx) => (ctx.archiveId ? `https://archive.org/embed/${ctx.archiveId}` : null),
   },
 ];

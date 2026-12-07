@@ -18,8 +18,16 @@ interface Server {
 
 const SERVERS: Server[] = [
   {
-    id: 'bingeapi',
+    id: 'vidrift',
     name: 'Server 1',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://embed.vidrift.net/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'bingeapi',
+    name: 'Server 2',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
@@ -27,7 +35,7 @@ const SERVERS: Server[] = [
   },
   {
     id: 'nxsha',
-    name: 'Server 2',
+    name: 'Server 3',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
@@ -35,7 +43,7 @@ const SERVERS: Server[] = [
   },
   {
     id: 'cinesrc',
-    name: 'Server 3',
+    name: 'Server 4',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
@@ -43,7 +51,7 @@ const SERVERS: Server[] = [
   },
   {
     id: 'vidsrc-pm',
-    name: 'Server 4',
+    name: 'Server 5',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
@@ -51,7 +59,7 @@ const SERVERS: Server[] = [
   },
   {
     id: 'vidsrc-party',
-    name: 'Server 5',
+    name: 'Server 6',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
@@ -63,7 +71,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const typeParam = searchParams.get('type') === 'tv' ? 'tv' : 'movie';
   const idParam = parseInt(searchParams.get('id') || '', 10);
-  const serverParam = searchParams.get('server') || 'bingeapi';
+  const serverParam = searchParams.get('server') || 'vidrift';
   const season = parseInt(searchParams.get('season') || '1', 10);
   const episode = parseInt(searchParams.get('episode') || '1', 10);
 
