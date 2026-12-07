@@ -200,7 +200,9 @@ export function VidSrcPlayer({
   const playerClasses = cn(
     'relative w-full bg-black border border-white/[0.1]',
     'shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_50px_rgba(229,9,20,0.12)]',
-    'md:rounded-xl md:mx-auto'
+    'md:rounded-xl',
+    'px-0 md:px-0 lg:px-0 xl:px-0',
+    'ml-0 mr-0 md:ml-0 md:mr-0 lg:ml-0 lg:mr-0 xl:ml-0 xl:mr-0'
   );
 
   const serverButtonClasses = (active: boolean) =>
