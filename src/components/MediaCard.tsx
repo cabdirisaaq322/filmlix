@@ -67,7 +67,10 @@ export function MediaCard({
           <img
             src={posterUrl}
             alt={`${displayTitle} poster`}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-[1.05]"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/card:scale-[1.05]"
             loading="lazy"
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 16vw"
           />

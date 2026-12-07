@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Heart, Send, ShieldCheck, Film } from 'lucide-react';
+import { Send, Film } from 'lucide-react';
 
 const LINK_GROUPS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
   {
@@ -63,7 +63,7 @@ export function Footer() {
               Film<span className="text-[#e50914] drop-shadow-[0_0_14px_rgba(229,9,20,0.6)]">Flix</span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-400">
-              The premier streaming discovery platform for movies and television series. Watch your favorite entertainment in high-definition.
+              Watch movies and TV series online. Discover titles, browse genres, and stream in high definition.
             </p>
             <div className="flex items-center gap-3 pt-1">
               <a
@@ -80,16 +80,6 @@ export function Footer() {
                 Servers Operational
               </span>
             </div>
-          </div>
-
-          <div className="flex flex-col gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 backdrop-blur-md md:w-72">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-              <ShieldCheck className="h-4 w-4 text-red-500" />
-              <span>Free & Unlimited</span>
-            </div>
-            <p className="text-xs leading-relaxed text-slate-400">
-              No account required. Instant streaming across desktop, tablet, and mobile devices.
-            </p>
           </div>
         </div>
 
@@ -132,7 +122,7 @@ export function Footer() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p>© {currentYear} FilmFlix. All rights reserved.</p>
             <p className="flex items-center gap-1.5">
-              Engineered with <Heart className="h-3 w-3 fill-red-500 text-red-500" /> for cinema enthusiasts
+              Built for film and TV enthusiasts
             </p>
           </div>
           <p className="mt-2 text-[11px] text-slate-500/80">

@@ -31,9 +31,12 @@ import {
   getSeasonDetails,
   getBackdropUrl,
   getPosterUrl,
+  MOVIE_GENRES,
+  TV_GENRES,
 } from '@/lib/tmdb';
 import { useBlockedMovieIds } from '@/lib/blocklist-client';
 import { MediaCard } from '@/components/MediaCard';
+import { CastMember } from '@/components/CastMember';
 import { cn } from '@/lib/utils';
 
 interface WatchPageClientProps {
@@ -177,7 +180,11 @@ export function WatchPageClient({
     const m = minutes % 60;
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
-  const cast = details.credits?.cast?.slice(0, 8) || [];
+  const cast = details.credits?.cast?.slice(0, 15) || [];
+  const genreSlugMap: Record<string, string> = {};
+  for (const g of [...MOVIE_GENRES, ...TV_GENRES]) {
+    genreSlugMap[g.name.toLowerCase()] = g.slug;
+  }
   const backdropUrl = getBackdropUrl(details.backdrop_path, 'original');
   const recommended = (details.similar?.results || details.recommendations?.results || [])
     .map((item) => ({
@@ -211,21 +218,19 @@ export function WatchPageClient({
     <div className="min-h-screen bg-black text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
       {/* HERO PLAYER */}
       <div ref={playerSectionRef} className="nf-row-pad pt-2 md:pt-4">
-        <div className="md:max-w-6xl md:mx-auto">
-          <VidSrcPlayer
-            type={type}
-            tmdbId={tmdbId}
-            imdbId={details.external_ids?.imdb_id ?? null}
-            season={selectedSeason}
-            episode={selectedEpisode}
-            title={title}
-            backdropUrl={backdropUrl}
-            isPlaying={isPlaying}
-            onPlay={handlePlay}
-            onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
-            hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
-          />
-        </div>
+        <VidSrcPlayer
+          type={type}
+          tmdbId={tmdbId}
+          imdbId={details.external_ids?.imdb_id ?? null}
+          season={selectedSeason}
+          episode={selectedEpisode}
+          title={title}
+          backdropUrl={backdropUrl}
+          isPlaying={isPlaying}
+          onPlay={handlePlay}
+          onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
+          hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
+        />
       </div>
 
       {/* TITLE & METADATA */}
@@ -243,11 +248,20 @@ export function WatchPageClient({
                   ) : runtime > 0 ? (
                     <span>{formatRuntime(runtime)}</span>
                   ) : null}
-                  {genres.slice(0, 4).map((g) => (
-                    <span key={g.id} className="px-2.5 py-0.5 rounded border border-white/[0.1] text-xs text-slate-300">
-                      {g.name}
-                    </span>
-                  ))}
+                  {genres.slice(0, 4).map((g) => {
+                    const slug = genreSlugMap[g.name.toLowerCase()];
+                    return (
+                      <Link
+                        key={g.id}
+                        href={slug ? `/genre/${slug}` : `/genre/${encodeURIComponent(g.name)}`}
+                        className="no-scrollbar"
+                      >
+                        <span className="px-2.5 py-0.5 rounded border border-white/[0.1] text-xs text-slate-300 hover:text-white transition-colors cursor-pointer">
+                          {g.name}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
               <div className="flex items-center gap-3 sm:gap-4">
@@ -264,12 +278,6 @@ export function WatchPageClient({
                     isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />
                   )}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
-                </button>
-                <button
-                  className="nf-focus flex items-center gap-2 rounded-lg border border-white/[0.2] px-6 py-3 text-sm font-medium text-slate-200 hover:bg-white/[0.05] transition-colors cursor-pointer"
-                >
-                  <Film className="h-4 w-4" />
-                  <span>Trailer</span>
                 </button>
               </div>
             </div>
@@ -313,6 +321,23 @@ export function WatchPageClient({
           </div>
         </div>
       </div>
+
+      {/* CAST */}
+      {cast.length > 0 && (
+        <div className="nf-row-pad">
+          <div className="md:max-w-6xl md:mx-auto">
+            <h3 className="text-[16px] font-bold text-white mb-4 flex items-center gap-2">
+              <Layers className="h-4 w-4" />
+              Cast
+            </h3>
+            <div className="flex overflow-x-auto gap-4 no-scrollbar pb-2 sm:pb-0">
+              {cast.map((person) => (
+                <CastMember key={person.id} person={person} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TABS */}
       <div className="nf-row-pad border-b border-white/[0.08]">
@@ -423,7 +448,8 @@ export function WatchPageClient({
                   const epUrl = getBackdropUrl(ep.still_path, 'w342');
                   const epRuntime = ep.runtime ? `${ep.runtime}m` : '';
                   return (
-                    <button
+              <div className="flex items-center gap-3 sm:gap-4">
+                <button
                       key={ep.id}
                       onClick={() => handleEpisodeSelect(selectedSeason, ep.episode_number)}
                       className={cn(
@@ -473,12 +499,13 @@ export function WatchPageClient({
                         </p>
                       </div>
                     </button>
+                  </div>
                   );
                 })}
               </div>
-            )}
-          </section>
-        )}
+              )}
+            </section>
+          )}
         {activeTab === 'more' && (
           <section>
             {recommended.length === 0 ? (
