@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Play,
+  Pause,
   Plus,
   Check,
   Share2,
@@ -59,6 +60,7 @@ export function WatchPageClient({
   const hasEpisodes = type === 'tv' && seasons.length > 0;
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playAnim, setPlayAnim] = useState(false);
   const [activeTab, setActiveTab] = useState<'episodes' | 'more' | 'trailers'>(
     hasEpisodes ? 'episodes' : 'more'
   );
@@ -110,8 +112,15 @@ export function WatchPageClient({
   }, [type, tmdbId, selectedSeason]);
 
   const handlePlay = useCallback(() => {
-    setIsPlaying(true);
-    playerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setPlayAnim(true);
+    setTimeout(() => setPlayAnim(false), 300);
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (next) {
+        playerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return next;
+    });
   }, []);
 
   const handleEpisodeSelect = useCallback((seasonNum: number, episodeNum: number) => {
@@ -155,7 +164,6 @@ export function WatchPageClient({
       }
     }
 
-    // Fallback: copy link to clipboard
     if (typeof window !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
@@ -178,119 +186,117 @@ export function WatchPageClient({
     }))
     .slice(0, 12);
 
-  const matchPercentage = details.vote_average > 0
-    ? Math.min(99, Math.max(75, Math.round(details.vote_average * 10 + 3)))
-    : 95;
-
   const trailers = (details.videos?.results || [])
     .filter((v: TMDBVideo) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
     .slice(0, 6);
 
   if (isTitleBlocked) {
     return (
-      <div className="min-h-screen bg-[#000000] text-white pb-24 pt-[68px]">
+      <div className="min-h-screen bg-black text-white pb-24 pt-[68px]">
         <div className="nf-row-pad text-center pt-24">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-red-600/15 text-3xl ring-1 ring-red-600/30">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/[0.1] text-3xl ring-1 ring-white/[0.1]">
             🚫
           </div>
           <h2 className="mb-2 text-2xl font-bold text-white">This title is currently not available</h2>
           <p className="mb-6 text-slate-400">This title has been restricted per content availability guidelines.</p>
-          <Link href="/" className="nf-btn nf-btn-red">Back to Home</Link>
+          <Link href="/" className="nf-focus inline-flex items-center gap-2 rounded-lg border border-white/[0.2] bg-white/[0.05] px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/[0.1] transition-colors cursor-pointer">
+            Back to Home
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <>
-      <div className="min-h-screen bg-[#000000] text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
-      {/* PLAYER / HERO CONTAINER */}
-      <div ref={playerSectionRef} className={cn('nf-row-pad bg-black px-4 sm:px-6 pt-2', 'md:max-w-6xl md:mx-auto')}>
-        <VidSrcPlayer
-          type={type}
-          tmdbId={tmdbId}
-          imdbId={details.external_ids?.imdb_id ?? null}
-          season={selectedSeason}
-          episode={selectedEpisode}
-          title={title}
-          backdropUrl={backdropUrl}
-          isPlaying={isPlaying}
-          onPlay={handlePlay}
-          onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
-          hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
-        />
+    <div className="min-h-screen bg-black text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
+      {/* HERO PLAYER */}
+      <div ref={playerSectionRef} className="nf-row-pad pt-2 md:pt-4">
+        <div className="md:max-w-6xl md:mx-auto">
+          <VidSrcPlayer
+            type={type}
+            tmdbId={tmdbId}
+            imdbId={details.external_ids?.imdb_id ?? null}
+            season={selectedSeason}
+            episode={selectedEpisode}
+            title={title}
+            backdropUrl={backdropUrl}
+            isPlaying={isPlaying}
+            onPlay={handlePlay}
+            onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
+            hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
+          />
+        </div>
       </div>
 
-      {/* METADATA & ACTION CONTROLS */}
+      {/* TITLE & METADATA */}
       <div className="nf-row-pad">
-        <div className={cn('md:max-w-6xl md:mx-auto', 'overflow-hidden rounded-xl md:rounded-2xl bg-black border border-white/[0.08]')}>
-          {/* Brand + Title */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#e50914]">
-                {type === 'tv' ? 'FILMFLIX SERIES' : 'FILMFLIX ORIGINAL'}
-              </span>
+        <div className="md:max-w-6xl md:mx-auto">
+          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02] px-6 py-8 sm:px-8 sm:py-10">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+              <div>
+                <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">{title}</h1>
+                <div className="flex items-center gap-3 mt-3 text-sm text-slate-400">
+                  {year && <span>{year}</span>}
+                  <span className="w-px h-4 bg-white/[0.1]" aria-hidden="true" />
+                  {type === 'tv' ? (
+                    <span>{seasons.length || 1} Seasons</span>
+                  ) : runtime > 0 ? (
+                    <span>{formatRuntime(runtime)}</span>
+                  ) : null}
+                  {genres.slice(0, 4).map((g) => (
+                    <span key={g.id} className="px-2.5 py-0.5 rounded border border-white/[0.1] text-xs text-slate-300">
+                      {g.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-3 sm:gap-4">
+                <button
+                  onClick={handlePlay}
+                  className={cn(
+                    'nf-focus flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-black shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer',
+                    isPlaying ? 'bg-white text-black' : 'bg-white text-black'
+                  )}
+                >
+                  {playAnim ? (
+                    <Play className="h-5 w-5 fill-current animate-pulse" />
+                  ) : (
+                    isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />
+                  )}
+                  <span>{isPlaying ? 'Pause' : 'Play'}</span>
+                </button>
+                <button
+                  className="nf-focus flex items-center gap-2 rounded-lg border border-white/[0.2] px-6 py-3 text-sm font-medium text-slate-200 hover:bg-white/[0.05] transition-colors cursor-pointer"
+                >
+                  <Film className="h-4 w-4" />
+                  <span>Trailer</span>
+                </button>
+              </div>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">{title}</h1>
-          </div>
 
-          {/* Badges */}
-          <div className="flex flex-wrap gap-2 px-4 sm:px-6 pb-2">
-            <span className="font-extrabold text-[#46d369]">{matchPercentage}% Match</span>
-            {year && <span className="text-slate-300">{year}</span>}
-            <span className="rounded border border-[#e50914] px-2 py-0.5 text-[10px] font-bold text-[#e50914]">
-              TV-MA
-            </span>
-            <span className="rounded border border-white/10 bg-black/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300">
-              Ultra HD 4K
-            </span>
-            <span className="text-slate-300">
-              {type === 'tv'
-                ? `${seasons.length || 1} Seasons`
-                : runtime > 0
-                  ? formatRuntime(runtime)
-                  : ''}
-            </span>
-          </div>
+            <p className="text-slate-300 leading-relaxed text-lg max-w-2xl mb-8">
+              {details.overview || 'Stream this title in stunning high definition.'}
+            </p>
 
-          {/* Tagline */}
-          <p className="px-4 sm:px-6 pb-4 text-slate-400 leading-relaxed">
-            {details.overview || 'Stream this title in stunning high definition on FilmFlix.'}
-          </p>
-
-          {/* Action Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 pb-6">
             <div className="flex items-center gap-3">
               <button
-                onClick={handlePlay}
-                className="nf-focus flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-extrabold text-black shadow-2xl transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-              >
-                <Play className="h-5 w-5 fill-current" />
-                <span>Play</span>
-              </button>
-              <button
-                className="nf-focus flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[0.1] hover:text-white transition-all cursor-pointer"
-              >
-                <Film className="h-4 w-4" />
-                <span>Trailer</span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
                 onClick={handleToggleFavorite}
-                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-md transition-all hover:border-white/60 hover:bg-black/80 hover:scale-105 cursor-pointer"
+                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.02] backdrop-blur-md hover:border-white/[0.2] hover:bg-white/[0.05] transition-all cursor-pointer"
                 title={isFav ? 'Remove from My List' : 'Add to My List'}
               >
-                {isFav ? <Check className="h-5 w-5 text-emerald-400" /> : <Plus className="h-5 w-5" />}
+                {isFav ? (
+                  <Check className="h-5 w-5 text-white" />
+                ) : (
+                  <Plus className="h-5 w-5" />
+                )}
               </button>
               <button
                 onClick={() => setLiked((p) => !p)}
                 className={cn(
                   'nf-focus flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all hover:scale-105 cursor-pointer',
                   liked
-                    ? 'border-red-500/50 bg-red-600/30 text-red-400'
-                    : 'border-white/30 bg-black/50 text-white hover:border-white/60 hover:bg-black/80'
+                    ? 'border-white/[0.2] bg-white/[0.1] text-white shadow-lg'
+                    : 'border-white/[0.1] bg-white/[0.02] text-white hover:border-white/[0.2] hover:bg-white/[0.05]'
                 )}
                 title="Rate Title"
               >
@@ -298,7 +304,7 @@ export function WatchPageClient({
               </button>
               <button
                 onClick={handleShare}
-                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-md transition-all hover:border-white/60 hover:bg-black/80 hover:scale-105 cursor-pointer"
+                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.02] backdrop-blur-md hover:border-white/[0.2] hover:bg-white/[0.05] transition-all cursor-pointer"
                 title="Share"
               >
                 <Share2 className="h-5 w-5" />
@@ -310,42 +316,44 @@ export function WatchPageClient({
 
       {/* TABS */}
       <div className="nf-row-pad border-b border-white/[0.08]">
-        <div className={cn('md:max-w-6xl md:mx-auto', 'flex overflow-x-auto gap-1 no-scrollbar pb-2 sm:pb-0')}>
-          {hasEpisodes && (
+        <div className="md:max-w-6xl md:mx-auto">
+          <div className="flex overflow-x-auto gap-1 no-scrollbar pb-4 sm:pb-0">
+            {hasEpisodes && (
+              <button
+                onClick={() => setActiveTab('episodes')}
+                className={cn(
+                  'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap',
+                  activeTab === 'episodes'
+                    ? 'border-white text-white pb-[2px]'
+                    : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
+                )}
+              >
+                <Layers className="h-4 w-4" /> Episodes
+              </button>
+            )}
             <button
-              onClick={() => setActiveTab('episodes')}
+              onClick={() => setActiveTab('more')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all whitespace-nowrap border-b-2',
-                activeTab === 'episodes'
-                  ? 'border-[#e50914] text-white pb-[2px]'
+                'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap',
+                activeTab === 'more'
+                  ? 'border-white text-white pb-[2px]'
                   : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
               )}
             >
-              <Layers className="h-4 w-4" /> Episodes
+              <Layers className="h-4 w-4" /> More Like This
             </button>
-          )}
-          <button
-            onClick={() => setActiveTab('more')}
-            className={cn(
-              'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all whitespace-nowrap border-b-2',
-              activeTab === 'more'
-                ? 'border-[#e50914] text-white pb-[2px]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
-            )}
-          >
-            <Layers className="h-4 w-4" /> More Like This
-          </button>
-          <button
-            onClick={() => setActiveTab('trailers')}
-            className={cn(
-              'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all whitespace-nowrap border-b-2',
-              activeTab === 'trailers'
-                ? 'border-[#e50914] text-white pb-[2px]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
-            )}
-          >
-            <Film className="h-4 w-4" /> Trailers &amp; More
-          </button>
+            <button
+              onClick={() => setActiveTab('trailers')}
+              className={cn(
+                'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap',
+                activeTab === 'trailers'
+                  ? 'border-white text-white pb-[2px]'
+                  : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
+              )}
+            >
+              <Film className="h-4 w-4" /> Trailers &amp; More
+            </button>
+          </div>
         </div>
       </div>
 
@@ -355,7 +363,7 @@ export function WatchPageClient({
           <div className="md:max-w-6xl md:mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <h3 className="text-[16px] font-bold text-white flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#e50914]" />
+                <Layers className="h-4 w-4" />
                 Episodes
               </h3>
               <div className="w-full sm:w-auto">
@@ -368,15 +376,15 @@ export function WatchPageClient({
                       setSelectedEpisode(1);
                       setIsPlaying(false);
                     }}
-                    className="nf-focus appearance-none w-full sm:w-auto rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:border-zinc-600 cursor-pointer shadow-lg"
+                    className="nf-focus appearance-none w-full sm:w-auto rounded-lg border border-white/[0.1] bg-white/[0.02] px-4 py-2 text-sm font-medium text-white hover:border-white/[0.2] cursor-pointer shadow-lg"
                   >
                     {seasons.map((s) => (
-                      <option key={s.season_number} value={s.season_number} className="bg-zinc-900 text-white">
+                      <option key={s.season_number} value={s.season_number}>
                         Season {s.season_number} ({s.episode_count} Episodes)
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 </div>
               </div>
             </div>
@@ -385,21 +393,21 @@ export function WatchPageClient({
       )}
 
       {/* TAB CONTENT */}
-      <div className={cn('md:max-w-6xl md:mx-auto', 'nf-row-pad pb-20')}>
+      <div className="md:max-w-6xl md:mx-auto nf-row-pad pb-24">
         {activeTab === 'episodes' && type === 'tv' && (
           <section className="space-y-6">
             {type === 'tv' && seasons.length === 0 && (
               <p className="text-sm text-slate-400 py-6">No seasons available.</p>
             )}
             {loadingEpisodes && (
-              <div className="divide-y divide-zinc-800/80">
+              <div className="divide-y divide-white/[0.05]">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="flex items-center gap-3 py-3.5 px-2 sm:py-5 sm:px-4 animate-pulse">
-                    <div className="hidden sm:block text-xl md:text-2xl font-medium text-zinc-400 w-8 text-center flex-shrink-0">01</div>
-                    <div className="w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md bg-zinc-900 flex-shrink-0" />
+                    <div className="hidden sm:block text-xl md:text-2xl font-medium text-slate-500 w-8 text-center flex-shrink-0">01</div>
+                    <div className="w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md bg-white/[0.03] flex-shrink-0" />
                     <div className="flex-1 min-w-0 ml-3 sm:ml-4 space-y-1.5">
-                      <div className="h-5 w-1/3 bg-zinc-800 rounded" />
-                      <div className="h-4 w-full bg-zinc-800 rounded" />
+                      <div className="h-5 w-1/3 bg-white/[0.03] rounded" />
+                      <div className="h-4 w-full bg-white/[0.03] rounded" />
                     </div>
                   </div>
                 ))}
@@ -409,11 +417,11 @@ export function WatchPageClient({
               <p className="text-sm text-slate-400 py-6">No episodes found for Season {selectedSeason}.</p>
             )}
             {!loadingEpisodes && seasonEpisodes.length > 0 && (
-              <div className="flex flex-col divide-y divide-zinc-800/80">
+              <div className="flex flex-col divide-y divide-white/[0.05]">
                 {seasonEpisodes.map((ep) => {
                   const isCurrent = ep.episode_number === selectedEpisode;
                   const epUrl = getBackdropUrl(ep.still_path, 'w342');
-                  const runtime = ep.runtime ? `${ep.runtime}m` : '';
+                  const epRuntime = ep.runtime ? `${ep.runtime}m` : '';
                   return (
                     <button
                       key={ep.id}
@@ -421,14 +429,14 @@ export function WatchPageClient({
                       className={cn(
                         'group relative flex items-start gap-3 py-3.5 px-2 sm:py-5 sm:px-4 transition-colors rounded-md cursor-pointer',
                         isCurrent
-                          ? 'bg-zinc-800/60'
-                          : 'hover:bg-zinc-900/70'
+                          ? 'bg-white/[0.05]'
+                          : 'hover:bg-white/[0.03]'
                       )}
                     >
-                      <span className="hidden sm:block text-xl md:text-2xl font-medium text-zinc-400 w-8 text-center flex-shrink-0">
+                      <span className="hidden sm:block text-xl md:text-2xl font-medium text-slate-400 w-8 text-center flex-shrink-0">
                         {ep.episode_number}
                       </span>
-                      <div className="relative w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md overflow-hidden flex-shrink-0 bg-zinc-900">
+                      <div className="relative w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md overflow-hidden flex-shrink-0 bg-white/[0.02]">
                         <img
                           src={epUrl}
                           alt=""
@@ -437,30 +445,30 @@ export function WatchPageClient({
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-black shadow-lg">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black shadow-lg">
                             <Play className="ml-0.5 h-4 w-4 fill-current" />
                           </span>
                         </div>
                         {isCurrent && (
-                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-red-600" />
+                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/[0.2]" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0 ml-3 sm:ml-4">
                         <div className="flex items-start justify-between gap-2">
                           <h3 className={cn(
                             'truncate text-white font-semibold text-sm sm:text-base line-clamp-1',
-                            isCurrent && 'text-red-400'
+                            isCurrent && 'text-white'
                           )}>
-                            <span className="sm:hidden text-zinc-400 mr-1">{ep.episode_number}.</span>
+                            <span className="sm:hidden text-slate-400 mr-1">{ep.episode_number}.</span>
                             {ep.name}
                           </h3>
-                          {runtime && (
-                            <span className="text-xs sm:text-sm text-zinc-400 font-medium flex-shrink-0 ml-2 sm:ml-4">
-                              {runtime}
+                          {epRuntime && (
+                            <span className="text-xs sm:text-sm text-slate-400 font-medium flex-shrink-0 ml-2 sm:ml-4">
+                              {epRuntime}
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 sm:mt-1.5 line-clamp-2 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                        <p className="mt-1 sm:mt-1.5 line-clamp-2 text-xs sm:text-sm text-slate-400 leading-relaxed">
                           {ep.overview || 'Episode description unavailable.'}
                         </p>
                       </div>
@@ -493,7 +501,7 @@ export function WatchPageClient({
                 {trailers.map((video) => (
                   <div
                     key={video.id}
-                    className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#141522] border border-white/[0.08] cursor-pointer hover:border-white/20 transition-colors"
+                    className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-white/[0.02] border border-white/[0.08] cursor-pointer hover:border-white/[0.2] transition-colors"
                     onClick={() => {
                       window.open(`https://www.youtube.com/watch?v=${video.key}`, '_blank');
                     }}
@@ -521,6 +529,5 @@ export function WatchPageClient({
         )}
       </div>
     </div>
-    </>
   );
 }

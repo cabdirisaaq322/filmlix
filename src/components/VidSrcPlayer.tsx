@@ -116,6 +116,7 @@ export function VidSrcPlayer({
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isPlaying = playingProp;
+  const [playPulse, setPlayPulse] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerContainerRef = useRef<HTMLDivElement>(null);
@@ -130,6 +131,13 @@ export function VidSrcPlayer({
   const handlePlay = useCallback(() => {
     onPlay?.();
   }, [onPlay]);
+
+  useEffect(() => {
+    if (isPlaying) {
+      setPlayPulse(true);
+      setTimeout(() => setPlayPulse(false), 600);
+    }
+  }, [isPlaying]);
 
   const handleSelectServer = useCallback((id: string) => {
     setSelectedServerId(id);
@@ -199,7 +207,7 @@ export function VidSrcPlayer({
     cn(
       'flex items-center gap-1.5 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
       active
-        ? 'bg-[#e50914] text-white shadow-lg shadow-red-600/30'
+        ? 'bg-white text-black shadow-lg'
         : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white hover:border-white/20'
     );
 
@@ -279,7 +287,7 @@ export function VidSrcPlayer({
           {isTitleBlocked && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/95">
               <div className="flex flex-col items-center gap-3 p-6 text-center">
-                <AlertCircle className="h-10 w-10 text-red-500" />
+                <AlertCircle className="h-10 w-10 text-white" />
                 <p className="text-sm font-semibold text-slate-300">This title is currently restricted.</p>
               </div>
             </div>
@@ -307,16 +315,27 @@ export function VidSrcPlayer({
             </div>
           )}
 
+          {playPulse && !isTitleBlocked && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/[0.4]">
+              <div className="relative flex items-center justify-center">
+                <div className="absolute h-24 w-24 rounded-full border-2 border-white animate-ping" />
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-white text-black shadow-2xl">
+                  <Play className="ml-1 h-8 w-8 fill-current" />
+                </div>
+              </div>
+            </div>
+          )}
+
           {isPlaying && !isTitleBlocked && error && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/95">
               <div className="flex max-w-md flex-col items-center gap-3 p-6 text-center">
-                <AlertCircle className="h-8 w-8 text-amber-400" />
+                <AlertCircle className="h-8 w-8 text-white" />
                 <p className="text-sm text-slate-200">{error}</p>
                 <button
                   onClick={() =>
                     handleSelectServer(selectedServerId === 'vidrift' ? 'bingeapi' : 'vidrift')
                   }
-                  className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-[#e50914] px-3 py-1 text-[11px] font-bold text-white hover:bg-red-700 transition-colors cursor-pointer"
+                  className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-black hover:bg-white/[0.1] transition-colors cursor-pointer"
                 >
                   Switch to Backup Server
                 </button>
@@ -366,40 +385,13 @@ export function VidSrcPlayer({
           })}
         </div>
         <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
           <span>
             Having trouble with a stream? Switch to another server above — every server is a
             separate provider, so if one is down or buffering, the next one usually works instantly.
           </span>
         </p>
       </div>
-
-      {/* CONTROL BAR */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-black/40 px-4 py-3">
-        <div className="flex items-center gap-2 text-xs">
-          <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" aria-hidden="true" />
-          <span className="font-bold text-white">{selectedServer.name}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {hasNextEpisode && onNextEpisode && (
-            <button
-              onClick={onNextEpisode}
-              className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] border border-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.15] transition-all cursor-pointer active:scale-95"
-            >
-              <Play className="h-3 w-3 fill-current" />
-              <span>Next Episode</span>
-            </button>
-          )}
-            <button
-              onClick={handleReload}
-              className="nf-focus flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300 transition-all hover:border-white/20 hover:bg-white/[0.08] hover:text-white cursor-pointer"
-              title="Reload Stream"
-              aria-label="Reload Stream"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
+    </div>
   );
 }

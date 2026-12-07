@@ -56,9 +56,9 @@ export function MediaCard({
       <Link
         href={href}
         className={cn(
-          'nf-focus relative block aspect-[2/3] w-full overflow-hidden rounded-xl bg-[#12131c]',
+          'nf-focus relative block aspect-[2/3] w-full overflow-hidden rounded-xl bg-white/[0.02]',
           'border border-white/[0.08] transition-all duration-300 ease-out',
-          'group-hover/card:-translate-y-1.5 group-hover/card:border-white/25 group-hover/card:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.8),0_0_16px_rgba(229,9,20,0.15)]',
+          'group-hover/card:-translate-y-1.5 group-hover/card:border-white/25 group-hover/card:shadow-xl',
           'cursor-pointer will-change-transform'
         )}
         aria-label={`Watch ${displayTitle}${year ? ` (${year})` : ''}`}
@@ -72,7 +72,7 @@ export function MediaCard({
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 16vw"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#141522] p-4 text-center">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-white/[0.02] p-4 text-center">
             <span className="text-xs font-medium text-slate-500">No poster available</span>
           </div>
         )}
@@ -98,7 +98,7 @@ export function MediaCard({
             className={cn(
               'nf-focus pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200',
               isFav
-                ? 'border-red-500/50 bg-red-600/80 text-white shadow-lg shadow-red-600/30'
+                ? 'border-white/[0.2] bg-white/[0.2] text-white shadow-lg'
                 : 'border-white/20 bg-black/60 text-white hover:border-white/40 hover:bg-black/80 hover:scale-110'
             )}
             aria-label={isFav ? `Remove ${displayTitle} from My List` : `Add ${displayTitle} to My List`}
@@ -124,8 +124,8 @@ export function MediaCard({
             </button>
 
             {vote_average > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/70 px-2 py-1 text-[11px] font-bold text-amber-300 backdrop-blur-md">
-                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/70 px-2 py-1 text-[11px] font-bold text-slate-300 backdrop-blur-md">
+                <Star className="h-3 w-3 fill-current text-slate-300" />
                 {vote_average.toFixed(1)}
               </span>
             )}
@@ -137,7 +137,7 @@ export function MediaCard({
       <div className="mt-2.5 px-0.5">
         <Link
           href={href}
-          className="line-clamp-1 text-[13.5px] font-semibold text-slate-100 transition-colors duration-200 group-hover/card:text-[#ff3b47] md:text-[14px]"
+          className="line-clamp-1 text-[13.5px] font-semibold text-slate-100 transition-colors duration-200 group-hover/card:text-white md:text-[14px]"
           title={displayTitle}
         >
           {displayTitle}
