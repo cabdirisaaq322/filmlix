@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Play,
   Info,
+  Star,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useBlockedMovieIds } from '@/lib/blocklist-client';
@@ -20,6 +21,8 @@ interface VidSrcPlayerProps {
   season?: number;
   episode?: number;
   title?: string;
+  releaseYear?: string;
+  voteAverage?: number;
   backdropUrl?: string;
   isPlaying?: boolean;
   onPlay?: () => void;
@@ -100,6 +103,8 @@ export function VidSrcPlayer({
   season = 1,
   episode = 1,
   title,
+  releaseYear,
+  voteAverage = 0,
   backdropUrl,
   isPlaying: playingProp = false,
   onPlay,
@@ -198,11 +203,8 @@ export function VidSrcPlayer({
   }, [isExpanded]);
 
   const playerClasses = cn(
-    'relative w-full bg-black border border-white/[0.1]',
+    'relative w-full overflow-hidden rounded-2xl border border-white/[0.12] bg-[#050505]',
     'shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_50px_rgba(229,9,20,0.12)]',
-    'md:rounded-xl',
-    'px-0 md:px-0 lg:px-0 xl:px-0',
-    'ml-0 mr-0 md:ml-0 md:mr-0 lg:ml-0 lg:mr-0 xl:ml-0 xl:mr-0'
   );
 
   const serverButtonClasses = (active: boolean) =>
@@ -296,22 +298,60 @@ export function VidSrcPlayer({
           )}
 
           {!isPlaying && !isTitleBlocked && (
-            <div className="absolute inset-0 z-10 bg-black">
+            <div className="group absolute inset-0 z-10 bg-[#08080c]">
               {backdropUrl && (
                 <img
                   src={backdropUrl}
                   alt=""
-                  className="h-full w-full object-cover object-center opacity-50"
+                  className="h-full w-full scale-100 object-cover object-center opacity-80 transition-transform duration-[12000ms] group-hover:scale-105"
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#08080c]/80 via-[#08080c]/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08080c]/90 via-transparent to-black/20" />
+              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-5 sm:p-7 md:p-9">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white backdrop-blur-md sm:text-[11px]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#e50914] shadow-[0_0_10px_rgba(229,9,20,0.9)]" />
+                    {type === 'tv' ? 'TV Series' : 'Featured Movie'}
+                  </span>
+                  {type === 'tv' && (
+                    <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1.5 text-[10px] font-semibold text-slate-200 backdrop-blur-md sm:text-[11px]">
+                      S{String(season).padStart(2, '0')} · E{String(episode).padStart(2, '0')}
+                    </span>
+                  )}
+                </div>
+
+                <div className="max-w-[min(78%,42rem)]">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-red-300 sm:text-xs">
+                    Now streaming
+                  </p>
+                  <h2 className="line-clamp-2 text-balance text-2xl font-black leading-[1.05] tracking-tight text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.75)] sm:text-4xl md:text-5xl">
+                    {title || 'Featured Title'}
+                  </h2>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-slate-200 sm:text-sm">
+                    {releaseYear && <span>{releaseYear}</span>}
+                    {releaseYear && voteAverage > 0 && (
+                      <span className="h-1 w-1 rounded-full bg-white/40" />
+                    )}
+                    {voteAverage > 0 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                        {voteAverage.toFixed(1)}
+                      </span>
+                    )}
+                    <span className="h-1 w-1 rounded-full bg-white/40" />
+                    <span className="uppercase tracking-[0.12em] text-slate-300">HD stream</span>
+                  </div>
+                </div>
+              </div>
               <button
                 onClick={handlePlay}
-                className="absolute inset-0 z-20 flex items-center justify-center"
-                aria-label="Play"
+                type="button"
+                className="nf-focus absolute inset-0 z-20 flex items-center justify-center"
+                aria-label={title ? `Play ${title}` : 'Play stream'}
               >
-                <div className="flex h-18 w-18 items-center justify-center rounded-full bg-white text-black shadow-2xl">
-                  <Play className="ml-1 h-8 w-8 fill-current" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/80 bg-white text-black shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:scale-110 group-hover:border-red-400 group-hover:bg-[#e50914] group-hover:text-white sm:h-20 sm:w-20">
+                  <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" aria-hidden="true" />
                 </div>
               </button>
             </div>

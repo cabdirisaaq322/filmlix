@@ -26,7 +26,9 @@ import { saveContinueWatching } from '@/lib/history';
 import {
   TMDBDetails,
   TMDBEpisode,
+  TMDBMovie,
   TMDBVideo,
+  TMDBTVShow,
   BLOCKLISTED_MOVIE_IDS,
   getSeasonDetails,
   getBackdropUrl,
@@ -186,10 +188,32 @@ export function WatchPageClient({
     genreSlugMap[g.name.toLowerCase()] = g.slug;
   }
   const backdropUrl = getBackdropUrl(details.backdrop_path, 'original');
-  const recommended = (details.similar?.results || details.recommendations?.results || [])
+  const recommendationResults = details.similar?.results || details.recommendations?.results || [];
+  const recommendationGenreIds = new Set(genres.map((genre) => genre.id));
+  const today = new Date().toISOString().slice(0, 10);
+  const recommendationCutoff = `${Number(today.slice(0, 4)) - 4}-01-01`;
+  const getRecommendationDate = (item: TMDBMovie | TMDBTVShow) =>
+    type === 'tv'
+      ? ('first_air_date' in item ? item.first_air_date : '')
+      : ('release_date' in item ? item.release_date : '');
+  const recommended = recommendationResults
+    .filter((item) => {
+      const releaseDate = getRecommendationDate(item);
+      return (
+        item.id !== tmdbId &&
+        Boolean(item.poster_path) &&
+        item.vote_count >= 20 &&
+        /^\d{4}-\d{2}-\d{2}$/.test(releaseDate) &&
+        releaseDate >= recommendationCutoff &&
+        releaseDate <= today &&
+        (recommendationGenreIds.size === 0 ||
+          item.genre_ids?.some((genreId) => recommendationGenreIds.has(genreId)))
+      );
+    })
+    .sort((a, b) => getRecommendationDate(b).localeCompare(getRecommendationDate(a)))
     .map((item) => ({
       ...item,
-      media_type: (item.media_type === 'tv' ? 'tv' : 'movie') as 'movie' | 'tv',
+      media_type: type,
     }))
     .slice(0, 12);
 
@@ -215,9 +239,9 @@ export function WatchPageClient({
   }
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-y-auto pb-32 pt-14 md:pt-16 lg:pt-16">
+    <div className="min-h-screen bg-black text-white overflow-y-auto pb-32 pt-3 md:pt-5">
       {/* HERO PLAYER */}
-      <div ref={playerSectionRef} className="nf-row-pad pt-2 md:pt-4">
+      <div ref={playerSectionRef} className="nf-row-pad">
         <VidSrcPlayer
           type={type}
           tmdbId={tmdbId}
@@ -225,6 +249,8 @@ export function WatchPageClient({
           season={selectedSeason}
           episode={selectedEpisode}
           title={title}
+          releaseYear={year}
+          voteAverage={details.vote_average}
           backdropUrl={backdropUrl}
           isPlaying={isPlaying}
           onPlay={handlePlay}
