@@ -188,34 +188,32 @@ export function WatchPageClient({
     genreSlugMap[g.name.toLowerCase()] = g.slug;
   }
   const backdropUrl = getBackdropUrl(details.backdrop_path, 'original');
-  const recommendationResults = details.similar?.results || details.recommendations?.results || [];
   const recommendationGenreIds = new Set(genres.map((genre) => genre.id));
-  const today = new Date().toISOString().slice(0, 10);
-  const recommendationCutoff = `${Number(today.slice(0, 4)) - 4}-01-01`;
-  const getRecommendationDate = (item: TMDBMovie | TMDBTVShow) =>
-    type === 'tv'
-      ? ('first_air_date' in item ? item.first_air_date : '')
-      : ('release_date' in item ? item.release_date : '');
-  const recommended = recommendationResults
-    .filter((item) => {
-      const releaseDate = getRecommendationDate(item);
-      return (
-        item.id !== tmdbId &&
-        Boolean(item.poster_path) &&
-        item.vote_count >= 20 &&
-        /^\d{4}-\d{2}-\d{2}$/.test(releaseDate) &&
-        releaseDate >= recommendationCutoff &&
-        releaseDate <= today &&
-        (recommendationGenreIds.size === 0 ||
-          item.genre_ids?.some((genreId) => recommendationGenreIds.has(genreId)))
-      );
-    })
-    .sort((a, b) => getRecommendationDate(b).localeCompare(getRecommendationDate(a)))
-    .map((item) => ({
-      ...item,
-      media_type: type,
-    }))
-    .slice(0, 12);
+  const recommended = (() => {
+    const seen = new Set<number>();
+    const merged = [
+      ...(details.similar?.results ?? []),
+      ...(details.recommendations?.results ?? []),
+    ].filter((item) => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+    const base = merged.filter((item) => item.id !== tmdbId && Boolean(item.poster_path));
+    const byGenre = base.filter(
+      (item) =>
+        recommendationGenreIds.size === 0 ||
+        item.genre_ids?.some((genreId) => recommendationGenreIds.has(genreId))
+    );
+    const pool = byGenre.length > 0 ? byGenre : base;
+    return [...pool]
+      .sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))
+      .map((item) => ({
+        ...item,
+        media_type: type,
+      }))
+      .slice(0, 12);
+  })();
 
   const trailers = (details.videos?.results || [])
     .filter((v: TMDBVideo) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))

@@ -213,11 +213,11 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       const slideWidth = containerWidth > 0
         ? Math.min((containerWidth * cfg.slideWidthPercent) / 100, cfg.maxSlideWidth)
         : 300;
-      const slideHeight = Math.round(slideWidth * 16 / 9);
+      const slideHeight = Math.round(slideWidth * 5 / 4);
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-[#08080c] py-5 md:py-8"
+      className="relative w-full overflow-hidden py-5 md:py-8"
       aria-label="Featured Carousel"
       onKeyDown={handleKeyDown}
       tabIndex={0}
@@ -265,7 +265,6 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             {[...items, ...items, ...items].map((item, position) => {
               const itemIndex = position % items.length;
               const isActive = position === currentIndex;
-              const isAdjacent = position === currentIndex - 1 || position === currentIndex + 1;
               const itemTitle = item.title || item.name || 'Featured Title';
               const itemYear = item.release_date?.slice(0, 4) || item.first_air_date?.slice(0, 4) || '';
               const itemIsSeries = item.media_type === 'tv';
@@ -283,15 +282,13 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                     'cursor-pointer select-none',
                     isDragging && 'transition-none',
                     isActive
-                      ? 'z-30 scale-[1.03] opacity-100 filter-none ring-1 ring-white/25 shadow-[0_28px_72px_rgba(0,0,0,0.65)]'
-                      : isAdjacent
-                      ? 'z-10 scale-[0.9] opacity-60 brightness-75'
-                      : 'z-0 scale-[0.82] opacity-35 brightness-50 pointer-events-none'
+                      ? 'z-30 opacity-100 filter-none ring-1 ring-white/25 shadow-[0_28px_72px_rgba(0,0,0,0.65)]'
+                      : 'z-10 opacity-100 filter-none'
                   )}
                   style={{
                     width: `${slideWidth}px`,
                     height: `${slideHeight}px`,
-                    transform: isActive ? 'translateZ(40px)' : isAdjacent ? 'translateZ(-32px)' : 'translateZ(-72px)',
+                    transform: 'translateZ(40px)',
                   }}
                   onClick={(e) => {
                     if (isDragging) return;
@@ -412,9 +409,9 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
 export function HeroCarouselSkeleton() {
   return (
-    <section className="relative w-full overflow-hidden bg-[#08080c] py-5 md:py-8" aria-label="Featured carousel loading">
+    <section className="relative w-full overflow-hidden py-5 md:py-8" aria-label="Featured carousel loading">
       <div className="mx-auto w-full max-w-[800px]">
-        <div className="mx-auto aspect-[16/9] w-[70%] max-w-[320px] bg-white/5 animate-shimmer sm:w-[46%] sm:max-w-[340px] lg:w-[38%] lg:max-w-[340px]" />
+        <div className="mx-auto aspect-[4/5] w-[70%] max-w-[320px] bg-white/5 animate-shimmer sm:w-[46%] sm:max-w-[340px] lg:w-[38%] lg:max-w-[340px]" />
       </div>
     </section>
   );
