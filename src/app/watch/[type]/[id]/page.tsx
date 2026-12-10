@@ -8,29 +8,26 @@ import { getBlockedMovieIdsServer } from '@/lib/server-blocklist';
 export const revalidate = 300;
 
 interface WatchPageProps {
-  params: any;
-  searchParams: Promise<{ season?: string; episode?: string }>;
+  params: Promise<{ type: string; id: string }>;
 }
 
-export async function generateMetadata({ params, searchParams }: WatchPageProps): Promise<Metadata> {
-  const p = await params;
-  const type = p?.type;
-  const id = p?.id;
+export async function generateMetadata({ params }: WatchPageProps): Promise<Metadata> {
+  const { type, id } = await params;
   const tmdbId = parseInt(id, 10);
 
   if (isNaN(tmdbId) || BLOCKLISTED_MOVIE_IDS.includes(tmdbId)) {
     return { title: 'Not Found', description: 'This title is not available.' };
   }
 
-  const blockedIds = await getBlockedMovieIdsServer();
-  if (blockedIds.includes(tmdbId)) {
-    return { title: 'Not Found', description: 'This title is not available.' };
-  }
-
   try {
-    const details = type === 'movie' 
-      ? await getMovieDetails(tmdbId)
-      : await getTVDetails(tmdbId);
+    const [blockedIds, details] = await Promise.all([
+      getBlockedMovieIdsServer(),
+      type === 'movie' ? getMovieDetails(tmdbId) : getTVDetails(tmdbId),
+    ]);
+
+    if (blockedIds.includes(tmdbId)) {
+      return { title: 'Not Found', description: 'This title is not available.' };
+    }
 
     const title = details.title || details.name || 'Watch';
     const year = details.release_date?.slice(0, 4) || details.first_air_date?.slice(0, 4) || '';
@@ -66,13 +63,8 @@ export async function generateMetadata({ params, searchParams }: WatchPageProps)
   }
 }
 
-export default async function WatchPage({ params, searchParams }: WatchPageProps) {
-  const p = await params;
-  const type = p?.type;
-  const id = p?.id;
-  const sp = await searchParams;
-  const season = sp?.season;
-  const episode = sp?.episode;
+export default async function WatchPage({ params }: WatchPageProps) {
+  const { type, id } = await params;
   const tmdbId = parseInt(id, 10);
 
   if (!['movie', 'tv'].includes(type) || isNaN(tmdbId)) {
@@ -84,21 +76,15 @@ export default async function WatchPage({ params, searchParams }: WatchPageProps
     notFound();
   }
 
-  // Check server blocklist
-  const blockedIds = await getBlockedMovieIdsServer();
-  if (blockedIds.includes(tmdbId)) {
-    notFound();
-  }
-
   try {
-    const details = type === 'movie' 
-      ? await getMovieDetails(tmdbId)
-      : await getTVDetails(tmdbId);
+    const [blockedIds, details] = await Promise.all([
+      getBlockedMovieIdsServer(),
+      type === 'movie' ? getMovieDetails(tmdbId) : getTVDetails(tmdbId),
+    ]);
 
-    if (!details) notFound();
-
-  const parsedSeason = season ? parseInt(season, 10) : 1;
-  const parsedEpisode = episode ? parseInt(episode, 10) : 1;
+    if (blockedIds.includes(tmdbId) || !details) {
+      notFound();
+    }
 
     return (
       <>
@@ -108,8 +94,6 @@ export default async function WatchPage({ params, searchParams }: WatchPageProps
           type={type as 'movie' | 'tv'}
           tmdbId={tmdbId}
           details={details}
-          initialSeason={isNaN(parsedSeason) || parsedSeason < 1 ? 1 : parsedSeason}
-          initialEpisode={isNaN(parsedEpisode) || parsedEpisode < 1 ? 1 : parsedEpisode}
         />
       </>
     );

@@ -117,13 +117,15 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
   const goToPrev = useCallback(() => goToPosition(currentIndex - 1), [currentIndex, goToPosition]);
 
   const finishTrackTransition = useCallback(() => {
-    if (currentIndex === items.length - 1) {
+    if (items.length === 0) return;
+
+    if (currentIndex < items.length) {
       setSkipTrackTransition(true);
-      setCurrentIndex(items.length * 2 - 1);
+      setCurrentIndex(items.length * 2 + currentIndex);
       requestAnimationFrame(() => setSkipTrackTransition(false));
-    } else if (currentIndex === items.length * 2) {
+    } else if (currentIndex >= items.length * 2) {
       setSkipTrackTransition(true);
-      setCurrentIndex(items.length);
+      setCurrentIndex(items.length + (currentIndex - items.length * 2));
       requestAnimationFrame(() => setSkipTrackTransition(false));
     }
 
@@ -225,9 +227,11 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
   const activeItemIndex = currentIndex % items.length;
   const currentItem = items[activeItemIndex];
-  const ambientBackdrop = currentItem.backdrop_path
-    ? getBackdropUrl(currentItem.backdrop_path, 'w780')
-    : getPosterUrl(currentItem.poster_path, 'w500');
+  const ambientBackdrop = cfg.useBackdrop
+    ? currentItem.backdrop_path
+      ? getBackdropUrl(currentItem.backdrop_path, 'w1280')
+      : getPosterUrl(currentItem.poster_path, 'w500')
+    : null;
 
   const baseTranslateX = getTranslateX(currentIndex);
   const dragTranslateX = isDragging ? dragOffset : 0;
@@ -248,7 +252,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       tabIndex={0}
     >
       {/* Ambient cinematic glow behind the active slide */}
-      {ambientBackdrop && (
+      {containerWidth >= 640 && ambientBackdrop && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden opacity-35 blur-3xl transition-all duration-700"
@@ -257,6 +261,8 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             src={ambientBackdrop}
             alt=""
             className="h-full w-full scale-110 object-cover object-center"
+            loading="lazy"
+            fetchPriority="low"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#08080c]/60 to-[#08080c]" />
         </div>
@@ -302,11 +308,10 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               const itemTitle = item.title || item.name || 'Featured Title';
               const itemYear = item.release_date?.slice(0, 4) || item.first_air_date?.slice(0, 4) || '';
               const itemIsSeries = item.media_type === 'tv';
-              const imageUrl = cfg.useBackdrop
-                ? item.backdrop_path
-                  ? getBackdropUrl(item.backdrop_path, 'w1280')
-                  : getPosterUrl(item.poster_path, 'w500')
-                : getPosterUrl(item.poster_path, 'w500');
+              const posterUrl = getPosterUrl(item.poster_path, 'w500');
+              const backdropUrl = item.backdrop_path
+                ? getBackdropUrl(item.backdrop_path, 'w1280')
+                : null;
               const watchHref = `/watch/${item.media_type}/${item.id}?mode=watch`;
               const infoHref = `/watch/${item.media_type}/${item.id}?mode=info`;
 
@@ -342,17 +347,23 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                         : 'border-white/[0.06] shadow-xl'
                     )}
                   >
-                    <img
-                      src={imageUrl}
-                      alt={itemTitle}
-                      loading={isActive ? 'eager' : 'lazy'}
-                      draggable={false}
-                      className={cn(
-                        'h-full w-full object-cover transition-transform duration-700',
-                        cfg.useBackdrop ? 'object-center' : 'object-top',
-                        isActive && 'group-hover:scale-[1.03]'
+                    <picture className="block h-full w-full">
+                      {backdropUrl && (
+                        <source media="(min-width: 640px)" srcSet={backdropUrl} />
                       )}
-                    />
+                      <img
+                        src={posterUrl}
+                        alt={itemTitle}
+                        loading={isActive ? 'eager' : 'lazy'}
+                        fetchPriority={isActive ? 'high' : 'auto'}
+                        draggable={false}
+                        className={cn(
+                          'h-full w-full object-cover transition-transform duration-700',
+                          cfg.useBackdrop ? 'object-center' : 'object-top',
+                          isActive && 'group-hover:scale-[1.03]'
+                        )}
+                      />
+                    </picture>
 
                     {/* Multi-layered cinematic scrim for crisp text contrast */}
                     <div

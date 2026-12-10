@@ -45,18 +45,22 @@ interface WatchPageClientProps {
   type: 'movie' | 'tv';
   tmdbId: number;
   details: TMDBDetails;
-  initialSeason: number;
-  initialEpisode: number;
+  initialSeason?: number;
+  initialEpisode?: number;
 }
 
 export function WatchPageClient({
   type,
   tmdbId,
   details,
-  initialSeason,
-  initialEpisode,
+  initialSeason = 1,
+  initialEpisode = 1,
 }: WatchPageClientProps) {
   const searchParams = useSearchParams();
+  const seasonParam = parseInt(searchParams.get('season') || '', 10);
+  const episodeParam = parseInt(searchParams.get('episode') || '', 10);
+  const resolvedInitialSeason = !isNaN(seasonParam) && seasonParam >= 1 ? seasonParam : initialSeason;
+  const resolvedInitialEpisode = !isNaN(episodeParam) && episodeParam >= 1 ? episodeParam : initialEpisode;
 
   const title = details.title || details.name || 'Unknown Title';
   const year = details.release_date?.slice(0, 4) || details.first_air_date?.slice(0, 4) || '';
@@ -69,8 +73,8 @@ export function WatchPageClient({
   const [activeTab, setActiveTab] = useState<'episodes' | 'more' | 'trailers'>(
     hasEpisodes ? 'episodes' : 'more'
   );
-  const [selectedSeason, setSelectedSeason] = useState(initialSeason);
-  const [selectedEpisode, setSelectedEpisode] = useState(initialEpisode);
+  const [selectedSeason, setSelectedSeason] = useState(resolvedInitialSeason);
+  const [selectedEpisode, setSelectedEpisode] = useState(resolvedInitialEpisode);
   const [seasonEpisodes, setSeasonEpisodes] = useState<TMDBEpisode[]>([]);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
   const [isFav, setIsFav] = useState(false);

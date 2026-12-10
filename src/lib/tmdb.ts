@@ -378,7 +378,7 @@ export async function getMovieDetails(id: number): Promise<TMDBDetails> {
 }
 
 export async function getTVDetails(id: number): Promise<TMDBDetails> {
-  return fetchTMDB<TMDBDetails>(`/tv/${id}?append_to_response=credits,videos,aggregate_credits,recommendations,similar,external_ids`);
+  return fetchTMDB<TMDBDetails>(`/tv/${id}?append_to_response=credits,videos,recommendations,similar,external_ids`);
 }
 
 export async function getSeasonDetails(tvId: number, seasonNumber: number): Promise<{ episodes: TMDBEpisode[] }> {
