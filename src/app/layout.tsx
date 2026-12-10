@@ -58,6 +58,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased dark">
       <head>
+        <meta name="mnd-ver" content="vsu7w18hdzy9pvpb5rty1g" />
         <link rel="preconnect" href="https://image.tmdb.org" />
         <script
           type="application/ld+json"
