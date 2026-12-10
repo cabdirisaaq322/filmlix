@@ -108,7 +108,7 @@ export function Navbar() {
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'nf-focus relative whitespace-nowrap px-2.5 py-1.5 text-[11px] font-medium transition-all duration-200 sm:text-[13px] md:text-[14px]',
-                      index >= 3 && 'hidden sm:inline-block',
+                      index >= 3 && 'hidden md:inline-block',
                       active
                         ? 'font-semibold text-white'
                         : 'text-slate-300/80 hover:text-white'

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { HeroCarousel, HeroCarouselSkeleton } from '@/components/HeroCarousel';
 import { MediaRow } from '@/components/MediaRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatching';
@@ -25,6 +26,9 @@ export const metadata: Metadata = {
   title: 'FilmFlix - Watch Movies & TV Series Free Online',
   description:
     'Stream movies and TV series in HD. Discover trending titles, top charts, and new releases on FilmFlix.',
+  alternates: {
+    canonical: '/',
+  },
 };
 
 async function settled<T>(promise: Promise<T>): Promise<T | null> {
@@ -123,6 +127,7 @@ export default function HomePage() {
 
   return (
     <div className="pb-20">
+      <h1 className="sr-only">FilmFlix - Watch Movies &amp; TV Series Free Online in HD</h1>
       {!configured && <HomeSetupNotice />}
 
       {configured && (
@@ -195,13 +200,13 @@ export default function HomePage() {
 
             <div className="flex flex-wrap gap-2.5">
               {genreSlugs.map((slug) => (
-                <a
+                <Link
                   key={slug}
                   href={`/genre/${slug}`}
                   className="nf-focus rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[12.5px] font-medium text-slate-300 transition-all duration-200 hover:scale-105 hover:border-red-500/40 hover:bg-red-600/15 hover:text-white"
                 >
                   {slug.charAt(0).toUpperCase() + slug.slice(1)}
-                </a>
+                </Link>
               ))}
             </div>
           </div>

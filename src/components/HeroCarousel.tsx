@@ -27,9 +27,9 @@ interface HeroCarouselProps {
 const SLIDE_DURATION = 500;
 
 const VIEWPORT_CONFIG = {
-  mobile: { slideWidthPercent: 70, gapPx: 8, maxSlideWidth: 320, showArrows: false },
-  tablet: { slideWidthPercent: 46, gapPx: 16, maxSlideWidth: 340, showArrows: true },
-  desktop: { slideWidthPercent: 38, gapPx: 20, maxSlideWidth: 340, showArrows: true },
+  mobile: { slideWidthPercent: 72, gapPx: 10, maxSlideWidth: 320, showArrows: false },
+  tablet: { slideWidthPercent: 44, gapPx: 16, maxSlideWidth: 340, showArrows: true },
+  desktop: { slideWidthPercent: 34, gapPx: 20, maxSlideWidth: 360, showArrows: true },
 } as const;
 
 type ViewportMode = keyof typeof VIEWPORT_CONFIG;
@@ -222,10 +222,10 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
-      {/* Full-bleed container - no max-width constraint */}
+      {/* Full-bleed container */}
       <div
         ref={containerRef}
-        className="relative mx-auto w-full max-w-[800px] touch-pan-y px-0"
+        className="relative mx-auto w-full max-w-[1100px] touch-pan-y px-0"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -309,6 +309,15 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                           className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                           style={{ transform: 'scale(1.02)' }}
                         />
+                        {/* Readability gradient scrim */}
+                        <div
+                          className={cn(
+                            'pointer-events-none absolute inset-0 transition-opacity duration-300',
+                            isActive
+                              ? 'bg-gradient-to-t from-black/95 via-black/45 to-transparent opacity-100'
+                              : 'bg-black/25 opacity-100'
+                          )}
+                        />
                         {/* Active ring only */}
                          {isActive && (
                            <div className="absolute inset-0 rounded-[1rem] border-2 border-[#e50914]/50 pointer-events-none animate-[nf-pulse-glow_2s_ease-in-out_infinite]" />
@@ -352,7 +361,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); router.push(infoHref); }}
-                          className="flex-shrink-0 px-2.5 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-semibold border border-white/15 flex items-center justify-center gap-1 transition-all active:scale-95 whitespace-nowrap"
+                          className="flex-shrink-0 px-2.5 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-lg bg-black/65 hover:bg-black/85 backdrop-blur-md text-white text-xs sm:text-sm font-semibold border border-white/25 flex items-center justify-center gap-1 transition-all active:scale-95 whitespace-nowrap"
                           aria-label={`More info about ${itemTitle}`}
                         >
                           <Info className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />

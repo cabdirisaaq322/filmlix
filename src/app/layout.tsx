@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
@@ -60,14 +59,6 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased dark">
       <head>
         <link rel="preconnect" href="https://image.tmdb.org" />
-        <link rel="preconnect" href="https://vidsrc.me" />
-        <link rel="preconnect" href="https://www.2embed.cc" />
-        <link rel="preconnect" href="https://multiembed.mov" />
-        <link rel="preconnect" href="https://vidlink.pro" />
-        <link rel="dns-prefetch" href="https://vidsrc.to" />
-        <link rel="dns-prefetch" href="https://vidsrc.net" />
-        <link rel="dns-prefetch" href="https://vidsrc.cc" />
-        <link rel="preconnect" href="https://tags.adplox.com" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -89,7 +80,6 @@ export default function RootLayout({
         <Navbar />
         <main className="box-border min-w-0 w-full max-w-full flex-1 pt-[54px] md:pt-[68px]">{children}</main>
         <Footer />
-        <Script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" strategy="afterInteractive" />
       </body>
     </html>
   );

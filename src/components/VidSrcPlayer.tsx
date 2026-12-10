@@ -26,6 +26,7 @@ interface VidSrcPlayerProps {
   backdropUrl?: string;
   isPlaying?: boolean;
   onPlay?: () => void;
+  onServerSelect?: (serverId: string) => void;
   onNextEpisode?: () => void;
   hasNextEpisode?: boolean;
 }
@@ -47,20 +48,20 @@ const BLOCKLISTED_MOVIE_IDS = new Set([64689, 5038]);
 
 const SERVERS: StreamServer[] = [
   {
-    id: 'vidrift',
-    name: 'Server 1',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://embed.vidrift.net/embed/movie/${tmdbId}`,
-  },
-  {
     id: 'bingeapi',
-    name: 'Server 2',
+    name: 'Server 1',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
         : `https://bingeapi.st/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'vidrift',
+    name: 'Server 2',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}`
+        : `https://embed.vidrift.net/embed/movie/${tmdbId}`,
   },
   {
     id: 'nxsha',
@@ -108,6 +109,7 @@ export function VidSrcPlayer({
   backdropUrl,
   isPlaying: playingProp = false,
   onPlay,
+  onServerSelect,
   onNextEpisode,
   hasNextEpisode,
 }: VidSrcPlayerProps) {
@@ -117,7 +119,7 @@ export function VidSrcPlayer({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [selectedServerId, setSelectedServerId] = useState('vidrift');
+  const [selectedServerId, setSelectedServerId] = useState('bingeapi');
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isPlaying = playingProp;
@@ -145,6 +147,7 @@ export function VidSrcPlayer({
   }, [isPlaying]);
 
   const handleSelectServer = useCallback((id: string) => {
+    onServerSelect?.(id);
     setSelectedServerId(id);
     loadedRef.current = false;
     setIsLoading(true);

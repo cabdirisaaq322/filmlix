@@ -5,8 +5,7 @@ import { WatchPageClient } from './WatchPageClient';
 import { TitleJsonLd, BreadcrumbJsonLd } from '@/components/JsonLd';
 import { getBlockedMovieIdsServer } from '@/lib/server-blocklist';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 interface WatchPageProps {
   params: any;
@@ -39,6 +38,9 @@ export async function generateMetadata({ params, searchParams }: WatchPageProps)
     return {
       title: `${title} ${year}`.trim(),
       description: details.overview || `Watch ${title} online for free in HD.`,
+      alternates: {
+        canonical: `/watch/${type}/${tmdbId}`,
+      },
       openGraph: {
         title: `${title} ${year}`.trim(),
         description: details.overview || `Watch ${title} online for free in HD.`,

@@ -94,7 +94,7 @@ export function MediaCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-50 transition-opacity duration-300 group-hover/card:opacity-90" />
 
         {/* Top-right quick actions (Favorite button) */}
-        <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5 opacity-0 transition-all duration-200 group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
+        <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5 opacity-90 transition-all duration-200 md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-visible/card:opacity-100">
           <button
             type="button"
             onClick={handleFavorite}

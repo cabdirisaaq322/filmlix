@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Script from 'next/script';
 import {
   Play,
   Pause,
@@ -65,6 +66,7 @@ export function WatchPageClient({
   const hasEpisodes = type === 'tv' && seasons.length > 0;
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [adEnabled, setAdEnabled] = useState(false);
   const [playAnim, setPlayAnim] = useState(false);
   const [activeTab, setActiveTab] = useState<'episodes' | 'more' | 'trailers'>(
     hasEpisodes ? 'episodes' : 'more'
@@ -251,7 +253,11 @@ export function WatchPageClient({
           voteAverage={details.vote_average}
           backdropUrl={backdropUrl}
           isPlaying={isPlaying}
-          onPlay={handlePlay}
+          onPlay={() => {
+            setAdEnabled(true);
+            handlePlay();
+          }}
+          onServerSelect={() => setAdEnabled(true)}
           onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
           hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
         />
@@ -579,6 +585,9 @@ export function WatchPageClient({
           </section>
         )}
       </div>
+      {adEnabled && (
+        <Script src="https://tags.adplox.com/p.js?z=nv0smth1k5" strategy="afterInteractive" />
+      )}
     </div>
   );
 }
