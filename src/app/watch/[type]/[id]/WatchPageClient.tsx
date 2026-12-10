@@ -478,9 +478,8 @@ export function WatchPageClient({
                   const epUrl = getBackdropUrl(ep.still_path, 'w342');
                   const epRuntime = ep.runtime ? `${ep.runtime}m` : '';
                   return (
-              <div className="flex items-center gap-3 sm:gap-4">
+              <div key={ep.id} className="flex items-center gap-3 sm:gap-4">
                 <button
-                      key={ep.id}
                       onClick={() => handleEpisodeSelect(selectedSeason, ep.episode_number)}
                       className={cn(
                         'group relative flex items-start gap-3 py-3.5 px-2 sm:py-5 sm:px-4 transition-colors rounded-md cursor-pointer',
@@ -586,7 +585,7 @@ export function WatchPageClient({
         )}
       </div>
       {adEnabled && (
-        <Script src="https://tags.adplox.com/p.js?z=nv0smth1k5" strategy="afterInteractive" />
+        <Script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" strategy="afterInteractive" />
       )}
     </div>
   );
