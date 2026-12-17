@@ -11,8 +11,16 @@ const NAV_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/movies', label: 'Movies' },
   { href: '/tv', label: 'TV Shows' },
+  { href: 'https://narutobox.site/', label: 'Anime' },
   { href: '/trending', label: 'New & Popular' },
   { href: '/favorites', label: 'My List' },
+] as const;
+
+const MOBILE_MEDIA_ITEMS = [
+  { href: '/', label: 'Home' },
+  { href: '/movies', label: 'Movies' },
+  { href: '/tv', label: 'TV Shows' },
+  { href: 'https://narutobox.site/', label: 'Anime' },
 ] as const;
 
 export function Navbar() {
@@ -72,7 +80,7 @@ export function Navbar() {
       <header
         data-scrolled={scrolled}
         className={cn(
-          'nf-header fixed inset-x-0 top-0 z-50 transition-all duration-300',
+          'nf-header fixed inset-x-0 top-0 z-50 h-[96px] transition-all duration-300 md:h-[70px]',
           scrolled
             ? 'border-b border-white/[0.08] bg-[#08080c]/85 shadow-2xl backdrop-blur-xl'
             : 'bg-gradient-to-b from-[#08080c]/90 via-[#08080c]/40 to-transparent'
@@ -96,7 +104,7 @@ export function Navbar() {
             </Link>
 
             <nav
-              className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto sm:gap-2 md:gap-3 lg:gap-4"
+              className="no-scrollbar hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex md:gap-3 lg:gap-4"
               aria-label="Primary"
             >
               {NAV_ITEMS.map(({ href, label }, index) => {
@@ -108,7 +116,7 @@ export function Navbar() {
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'nf-focus relative whitespace-nowrap px-2.5 py-1.5 text-[11px] font-medium transition-all duration-200 sm:text-[13px] md:text-[14px]',
-                      index >= 3 && 'hidden md:inline-block',
+                      index >= 4 && 'hidden md:inline-block',
                       active
                         ? 'font-semibold text-white'
                         : 'text-slate-300/80 hover:text-white'
@@ -153,6 +161,34 @@ export function Navbar() {
             </button>
           </div>
         </div>
+
+        <nav
+          className="grid h-10 grid-cols-4 items-center border-t border-white/[0.06] px-2 md:hidden"
+          aria-label="Media categories"
+        >
+          {MOBILE_MEDIA_ITEMS.map(({ href, label }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'nf-focus relative flex h-full items-center justify-center whitespace-nowrap text-[12px] font-semibold transition-colors',
+                  active ? 'text-white' : 'text-slate-300/85 hover:text-white'
+                )}
+              >
+                {label}
+                {active && (
+                  <span
+                    className="absolute bottom-1 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-full bg-[#e50914]"
+                    aria-hidden="true"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
       {/* Backdrop */}
@@ -173,7 +209,7 @@ export function Navbar() {
         aria-modal="true"
         aria-label="Navigation Menu"
         className={cn(
-          'fixed inset-y-0 right-0 z-[70] flex w-[min(380px,88vw)] flex-col border-l border-white/10 bg-[#0b0c14]/95 p-6 shadow-2xl backdrop-blur-2xl transition-transform duration-300 ease-out',
+          'fixed inset-y-0 right-0 z-[70] flex w-[min(380px,88vw)] flex-col overflow-y-auto overscroll-contain border-l border-white/10 bg-[#0b0c14]/95 p-5 shadow-2xl backdrop-blur-2xl transition-transform duration-300 ease-out sm:p-6',
           menuOpen ? 'translate-x-0' : 'translate-x-full'
         )}
         aria-hidden={!menuOpen}
