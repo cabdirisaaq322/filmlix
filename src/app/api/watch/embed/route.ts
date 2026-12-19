@@ -30,8 +30,8 @@ const SERVERS: Server[] = [
     name: 'Server 2',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
-        ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://bingeapi.st/embed/movie/${tmdbId}`,
+        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}?download=1`
+        : `https://embed.vidrift.net/embed/movie/${tmdbId}?download=1`,
   },
   {
     id: 'nxsha',

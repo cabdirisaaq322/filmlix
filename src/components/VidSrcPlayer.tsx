@@ -41,6 +41,7 @@ interface StreamServer {
     imdbId?: string | null;
     season: number;
     episode: number;
+    title?: string;
   }) => string;
 }
 
@@ -58,10 +59,14 @@ const SERVERS: StreamServer[] = [
   {
     id: 'vidrift',
     name: 'Server 2',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://embed.vidrift.net/embed/movie/${tmdbId}`,
+    build: ({ type, tmdbId, season, episode, title }) => {
+      const params = new URLSearchParams();
+      if (title) params.set('title', title);
+      params.set('download', '1');
+      return type === 'tv'
+        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}?${params.toString()}`
+        : `https://embed.vidrift.net/embed/movie/${tmdbId}?${params.toString()}`;
+    },
   },
   {
     id: 'nxsha',
@@ -132,7 +137,7 @@ export function VidSrcPlayer({
   const selectedServer = SERVERS.find((s) => s.id === selectedServerId) ?? SERVERS[0];
   const src =
     isPlaying && !isTitleBlocked
-      ? selectedServer.build({ type, tmdbId, imdbId, season, episode })
+      ? selectedServer.build({ type, tmdbId, imdbId, season, episode, title })
       : null;
 
   const handlePlay = useCallback(() => {

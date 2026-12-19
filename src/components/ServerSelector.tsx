@@ -29,8 +29,8 @@ const DEFAULT_SERVERS: ServerDef[] = [
     name: 'Server 2',
     getUrl: (ctx) =>
       ctx.type === 'movie'
-        ? `https://bingeapi.st/embed/movie/${ctx.id}`
-        : `https://bingeapi.st/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}`,
+        ? `https://embed.vidrift.net/embed/movie/${ctx.id}?download=1`
+        : `https://embed.vidrift.net/embed/tv/${ctx.id}/${ctx.season || 1}/${ctx.episode || 1}?download=1`,
   },
   {
     name: 'Server 3',
