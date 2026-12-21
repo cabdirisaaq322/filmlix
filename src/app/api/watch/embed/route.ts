@@ -49,22 +49,6 @@ const SERVERS: Server[] = [
         ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
         : `https://cinesrc.st/embed/movie/${tmdbId}`,
   },
-  {
-    id: 'vidsrc-pm',
-    name: 'Server 5',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidsrc.pm/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidsrc.pm/embed/movie/${tmdbId}`,
-  },
-  {
-    id: 'vidsrc-party',
-    name: 'Server 6',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidsrc.party/embed/tv/${tmdbId}/${season}/${episode}`
-        : `https://vidsrc.party/embed/movie/${tmdbId}`,
-  },
 ];
 
 export async function GET(request: NextRequest) {
