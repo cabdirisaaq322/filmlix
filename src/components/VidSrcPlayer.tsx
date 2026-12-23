@@ -7,8 +7,8 @@ import {
   ArrowLeft,
   RotateCcw,
   AlertCircle,
+  AlertTriangle,
   Play,
-  Info,
   Star,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -69,8 +69,24 @@ const SERVERS: StreamServer[] = [
     },
   },
   {
-    id: 'nxsha',
+    id: 'cinezo',
     name: 'Server 3',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
+        : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
+  },
+  {
+    id: 'vidora',
+    name: 'Server 4',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://vidora.ac/tv/${tmdbId}/${season}/${episode}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`
+        : `https://vidora.ac/movie/${tmdbId}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`,
+  },
+  {
+    id: 'nxsha',
+    name: 'Server 5',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
@@ -78,7 +94,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'cinesrc',
-    name: 'Server 4',
+    name: 'Server 6',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
@@ -403,9 +419,10 @@ export function VidSrcPlayer({
             Servers:
           </span>
         </div>
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-          {SERVERS.map((server) => {
+         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+          {SERVERS.map((server, index) => {
             const active = server.id === selectedServerId;
+            const multiLang = index >= 1 && index <= 4;
             return (
               <button
                 key={server.id}
@@ -414,15 +431,21 @@ export function VidSrcPlayer({
                 className={serverButtonClasses(active)}
               >
                 <span>{server.name}</span>
+                {multiLang && (
+                  <span className="ml-1 rounded bg-blue-500/20 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wide text-blue-400">
+                    multi lang
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
-        <p className="mt-1 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+        <p className="mt-2 flex items-start gap-2 rounded border border-amber-300 bg-amber-100 px-3 py-2 text-[13px] leading-relaxed font-medium text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
           <span>
-            Having trouble with a stream? Switch to another server above — every server is a
-            separate provider, so if one is down or buffering, the next one usually works instantly.
+            A server not working? Pick another one above — each is a separate
+            provider, so if one is down or buffering, the next usually plays
+            instantly.
           </span>
         </p>
       </div>
