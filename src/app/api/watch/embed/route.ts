@@ -26,20 +26,20 @@ const SERVERS: Server[] = [
         : `https://embed.vidrift.net/embed/movie/${tmdbId}`,
   },
   {
-    id: 'bingeapi',
-    name: 'Server 2',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}?download=1`
-        : `https://embed.vidrift.net/embed/movie/${tmdbId}?download=1`,
-  },
-  {
     id: 'cinezo',
-    name: 'Server 3',
+    name: 'Server 2',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
         : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
+  },
+  {
+    id: 'bingeapi',
+    name: 'Server 3',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}?download=1`
+        : `https://embed.vidrift.net/embed/movie/${tmdbId}?download=1`,
   },
   {
     id: 'vidora',

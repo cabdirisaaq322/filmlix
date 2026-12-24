@@ -57,8 +57,16 @@ const SERVERS: StreamServer[] = [
         : `https://bingeapi.st/embed/movie/${tmdbId}`,
   },
   {
-    id: 'vidrift',
+    id: 'cinezo',
     name: 'Server 2',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
+        : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
+  },
+  {
+    id: 'vidrift',
+    name: 'Server 3',
     build: ({ type, tmdbId, season, episode, title }) => {
       const params = new URLSearchParams();
       if (title) params.set('title', title);
@@ -67,14 +75,6 @@ const SERVERS: StreamServer[] = [
         ? `https://embed.vidrift.net/embed/tv/${tmdbId}/${season}/${episode}?${params.toString()}`
         : `https://embed.vidrift.net/embed/movie/${tmdbId}?${params.toString()}`;
     },
-  },
-  {
-    id: 'cinezo',
-    name: 'Server 3',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
-        : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
   },
   {
     id: 'vidora',
