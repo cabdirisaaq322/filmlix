@@ -50,14 +50,6 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="col-span-2 rounded-2xl border border-amber-300 bg-amber-900/10 px-5 py-4">
-              <p className="text-[12px] leading-relaxed text-amber-200">
-                Ads will pop up 4 times if it loads clearly. You will never see
-                24 ads — load it 4 times if you don&apos;t want ads. Pay us for
-                our server.
-              </p>
-            </div>
-
             {/* DMCA Inquiry Card */}
             <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-600/20 text-red-400">
