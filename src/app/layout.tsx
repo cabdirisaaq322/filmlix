@@ -79,6 +79,10 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#08080c] text-slate-100">
         <Navbar />
+        <p className="mx-4 mt-2 px-3 py-2 rounded border border-amber-300 bg-amber-900/20 text-[12px] leading-relaxed text-amber-200 text-center md:text-left">
+          Ads will pop up 4 times if it loads clearly. You will never see 24
+          ads — load it 4 times if you don&apos;t want ads. Pay us for our server.
+        </p>
         <main className="box-border min-w-0 w-full max-w-full flex-1 pt-[96px] md:pt-[68px]">{children}</main>
         <Footer />
         <script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" async />
