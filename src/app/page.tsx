@@ -138,9 +138,8 @@ export default function HomePage() {
 
       <div className="mx-4 mt-4 max-w-[600px] mx-auto rounded-2xl border border-amber-300 bg-amber-900/10 px-5 py-4">
         <p className="text-[12px] leading-relaxed text-amber-200">
-          Ads will pop up 4 times if it loads clearly. You will never see 24
-          ads — load it 4 times if you don&apos;t want ads. Pay us to maintain
-          our server.
+          24 hour: you will never see ads if it loads 4 times clearly. The
+          ads pay us to maintain our server.
         </p>
       </div>
 
