@@ -72,12 +72,12 @@ export function Top10Rankings({
     <section className="relative mb-14" aria-label="Top 10 Charts">
       {/* Header bar with controls */}
       <div className="nf-row-pad mb-4 flex flex-wrap items-center justify-between gap-3 md:mb-5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30">
-            <Trophy className="h-4 w-4" />
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-500/10 text-amber-400">
+            <Trophy className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-[18px] font-bold tracking-tight text-white md:text-[22px]">{title}</h2>
+            <h2 className="text-[18px] font-bold tracking-tight text-white md:text-[21px]">{title}</h2>
           </div>
         </div>
 

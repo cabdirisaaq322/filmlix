@@ -56,10 +56,10 @@ export function MediaRow({
   }, []);
 
   const header = (
-    <div className="nf-row-pad mb-3.5 flex items-center justify-between gap-3 md:mb-4">
+    <div className="nf-row-pad mb-4 flex items-center justify-between gap-3 md:mb-5">
       <div className="flex items-center gap-2.5">
-        <span className="h-5 w-1 rounded-full bg-gradient-to-b from-[#e50914] to-[#ff4d5a]" aria-hidden="true" />
-        <h2 className="text-[18px] font-bold tracking-tight text-white md:text-[21px]">
+        <span className="h-5 w-1 rounded-full bg-[#e50914]" aria-hidden="true" />
+        <h2 className="text-[17px] font-bold tracking-tight text-white md:text-[20px]">
           {title}
         </h2>
       </div>
@@ -67,9 +67,9 @@ export function MediaRow({
       {href && (
         <Link
           href={href}
-          className="nf-focus group flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] font-semibold text-slate-300 backdrop-blur-sm transition-all duration-200 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          className="nf-focus group inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-300 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
         >
-          <span>Explore All</span>
+          <span>View All</span>
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
       )}

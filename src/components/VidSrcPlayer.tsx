@@ -211,16 +211,16 @@ export function VidSrcPlayer({
   }, [isExpanded]);
 
   const playerClasses = cn(
-    'relative w-full overflow-hidden rounded-2xl border border-white/[0.12] bg-[#050505]',
-    'shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_50px_rgba(229,9,20,0.12)]',
+    'relative w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-[#050507]',
+    'shadow-[0_24px_70px_rgba(0,0,0,0.85)]',
   );
 
   const serverButtonClasses = (active: boolean) =>
     cn(
-      'flex items-center gap-1.5 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+      'flex items-center gap-1.5 shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap',
       active
-        ? 'bg-white text-black shadow-lg'
-        : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08] hover:text-white hover:border-white/20'
+        ? 'bg-white text-[#06060a] shadow-[0_4px_16px_rgba(255,255,255,0.2)]'
+        : 'border border-white/[0.09] bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] hover:text-white hover:border-white/20'
     );
 
   return (
@@ -413,35 +413,45 @@ export function VidSrcPlayer({
       </div>
 
       {/* SERVER SWITCHER BAR (directly under player) */}
-      <div className="mt-3">
-        <div className="flex items-center gap-1.5 mb-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-            Servers:
-          </span>
+      <div className="mt-3 rounded-2xl border border-white/[0.08] bg-[#0b0c12]/90 p-3.5 backdrop-blur-md sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+              Select Server
+            </span>
+          </div>
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+            {SERVERS.map((server, index) => {
+              const active = server.id === selectedServerId;
+              const multiLang = index >= 1 && index <= 4;
+              return (
+                <button
+                  key={server.id}
+                  type="button"
+                  onClick={() => handleSelectServer(server.id)}
+                  className={serverButtonClasses(active)}
+                >
+                  <span>{server.name}</span>
+                  {multiLang && (
+                    <span
+                      className={cn(
+                        'rounded px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide',
+                        active
+                          ? 'bg-sky-600/15 text-sky-700'
+                          : 'bg-sky-500/15 text-sky-300'
+                      )}
+                    >
+                      multi
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-          {SERVERS.map((server, index) => {
-            const active = server.id === selectedServerId;
-            const multiLang = index >= 1 && index <= 4;
-            return (
-              <button
-                key={server.id}
-                type="button"
-                onClick={() => handleSelectServer(server.id)}
-                className={serverButtonClasses(active)}
-              >
-                <span>{server.name}</span>
-                {multiLang && (
-                  <span className="ml-1 rounded bg-blue-500/20 px-1 py-0.5 text-[8px] font-bold uppercase tracking-wide text-blue-400">
-                    multi lang
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 flex items-start gap-2 rounded border border-amber-300 bg-amber-100 px-3 py-2 text-[13px] leading-relaxed font-medium text-amber-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <p className="mt-3 flex items-center gap-2 rounded-xl border border-amber-400/15 bg-amber-500/[0.06] px-3 py-2 text-[12px] leading-relaxed text-amber-200/85">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
           <span>
             A server not working? Pick another one above — each is a separate
             provider, so if one is down or buffering, the next usually plays

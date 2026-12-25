@@ -6,33 +6,33 @@
    ========================================================================== */
 
 :root {
-  --nf-bg: #08080c;
-  --nf-bg-elevated: #111118;
-  --nf-bg-subtle: #161722;
-  --nf-surface: #191a26;
-  --nf-surface-hover: #222436;
+  --nf-bg: #06060a;
+  --nf-bg-elevated: #0d0e15;
+  --nf-bg-subtle: #13141e;
+  --nf-surface: #151622;
+  --nf-surface-hover: #1e2030;
   --nf-red: #e50914;
   --nf-red-hover: #ff1f2d;
-  --nf-red-glow: rgba(229, 9, 20, 0.45);
+  --nf-red-glow: rgba(229, 9, 20, 0.35);
   --nf-gold: #f59e0b;
   --nf-white: #f8fafc;
   --nf-text: #f8fafc;
   --nf-text-dim: rgba(248, 250, 252, 0.72);
   --nf-text-muted: #94a3b8;
-  --nf-border: rgba(255, 255, 255, 0.1);
+  --nf-border: rgba(255, 255, 255, 0.08);
   --nf-border-focus: rgba(229, 9, 20, 0.6);
-  --nf-radius: 12px;
+  --nf-radius: 14px;
   --nf-header-h: 70px;
   --nf-header-h-mobile: 96px;
 
-  --background: #08080c;
+  --background: #06060a;
   --foreground: #f8fafc;
   --accent-red: #e50914;
-  --card-bg: #111118;
-  --fx-bg: #08080c;
-  --fx-bg-raised: #0d0e15;
-  --fx-surface: #13141f;
-  --fx-surface-2: #1b1c2b;
+  --card-bg: #0d0e15;
+  --fx-bg: #06060a;
+  --fx-bg-raised: #0b0c12;
+  --fx-surface: #11121c;
+  --fx-surface-2: #191b29;
 }
 
 @theme inline {
@@ -149,11 +149,13 @@ html, body {
 }
 
 body {
-  background: #08080c;
+  background: #06060a;
   color: #f8fafc;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -0.012em;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   margin: 0;
   position: relative;
@@ -163,11 +165,12 @@ body {
 body::before {
   content: "";
   position: fixed;
-  top: 0;
-  left: 20%;
-  width: 60vw;
-  height: 40vh;
-  background: radial-gradient(ellipse at top, rgba(229, 9, 20, 0.08) 0%, rgba(20, 15, 35, 0.04) 40%, transparent 70%);
+  top: -10vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  height: 55vh;
+  background: radial-gradient(ellipse at top, rgba(229, 9, 20, 0.07) 0%, rgba(18, 20, 38, 0.06) 45%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }

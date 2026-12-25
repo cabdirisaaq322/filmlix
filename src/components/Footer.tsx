@@ -52,33 +52,29 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="relative mt-20 border-t border-white/[0.08] bg-gradient-to-b from-[#08080c] via-[#0b0c14] to-[#07070a]">
-      {/* Top ambient highlight line */}
-      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-red-600/40 to-transparent" />
+    <footer className="relative mt-16 border-t border-white/[0.06] bg-[#06060a]">
+      {/* Subtle top ambient highlight line */}
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-red-600/35 to-transparent" />
 
-      <div className="nf-row-pad mx-auto max-w-[1440px] py-14 md:py-20">
-        <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+      <div className="nf-row-pad mx-auto max-w-[1440px] py-12 md:py-16">
+        <div className="mb-10 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="max-w-md space-y-3">
-            <Link href="/" className="inline-block text-2xl font-black uppercase tracking-tight text-white">
-              Film<span className="text-[#e50914] drop-shadow-[0_0_14px_rgba(229,9,20,0.6)]">Flix</span>
+            <Link href="/" className="inline-block text-2xl font-black uppercase tracking-[-0.04em] text-white">
+              Film<span className="text-[#e50914]">Flix</span>
             </Link>
-            <p className="text-sm leading-relaxed text-slate-400">
-              Watch movies and TV series online. Discover titles, browse genres, and stream in high definition.
+            <p className="text-[13px] leading-relaxed text-slate-400">
+              Watch movies and TV series online in HD. Discover trending releases, top charts, and curated genres.
             </p>
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-2.5 pt-1">
               <a
                 href="https://t.me/filmflixoffi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="nf-focus inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
+                className="nf-focus inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:border-white/25 hover:bg-white/[0.09] hover:text-white"
               >
-                <Send className="h-3.5 w-3.5 text-sky-400" />
+                <Send className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
                 Join Telegram
               </a>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Servers Operational
-              </span>
             </div>
           </div>
         </div>

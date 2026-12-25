@@ -10,14 +10,15 @@ import {
   Share2,
   Star,
   ChevronDown,
+  ChevronLeft,
   Layers,
   Film,
   Tv,
   Calendar,
   Clock,
   ThumbsUp,
-  Info,
-  Maximize,
+  Users,
+  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { toggleFavorite, isFavorite } from '@/lib/favorites';
@@ -26,9 +27,7 @@ import { saveContinueWatching } from '@/lib/history';
 import {
   TMDBDetails,
   TMDBEpisode,
-  TMDBMovie,
   TMDBVideo,
-  TMDBTVShow,
   BLOCKLISTED_MOVIE_IDS,
   getSeasonDetails,
   getBackdropUrl,
@@ -117,7 +116,9 @@ export function WatchPageClient({
       .finally(() => {
         if (!cancelled) setLoadingEpisodes(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [type, tmdbId, selectedSeason]);
 
   const handlePlay = useCallback(() => {
@@ -132,14 +133,17 @@ export function WatchPageClient({
     });
   }, []);
 
-  const handleEpisodeSelect = useCallback((seasonNum: number, episodeNum: number) => {
-    setSelectedSeason(seasonNum);
-    setSelectedEpisode(episodeNum);
-    setIsPlaying(true);
-    const url = `/watch/${type}/${tmdbId}?season=${seasonNum}&episode=${episodeNum}&mode=watch`;
-    window.history.pushState({}, '', url);
-    playerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [type, tmdbId]);
+  const handleEpisodeSelect = useCallback(
+    (seasonNum: number, episodeNum: number) => {
+      setSelectedSeason(seasonNum);
+      setSelectedEpisode(episodeNum);
+      setIsPlaying(true);
+      const url = `/watch/${type}/${tmdbId}?season=${seasonNum}&episode=${episodeNum}&mode=watch`;
+      window.history.pushState({}, '', url);
+      playerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [type, tmdbId]
+  );
 
   const handleNextEpisode = useCallback(() => {
     const nextEp = selectedEpisode + 1;
@@ -147,7 +151,7 @@ export function WatchPageClient({
   }, [selectedEpisode, selectedSeason, handleEpisodeSelect]);
 
   const handleToggleFavorite = useCallback(() => {
-    setIsFav((prev) =>
+    setIsFav(() =>
       toggleFavorite({
         type,
         id: tmdbId,
@@ -169,7 +173,7 @@ export function WatchPageClient({
         await navigator.share(shareData);
         return;
       } catch {
-        // User canceled or share failed — fall through to clipboard
+        // Fall through to clipboard
       }
     }
 
@@ -186,12 +190,15 @@ export function WatchPageClient({
     const m = minutes % 60;
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
-  const cast = details.credits?.cast?.slice(0, 15) || [];
+  const cast = details.credits?.cast?.slice(0, 16) || [];
   const genreSlugMap: Record<string, string> = {};
   for (const g of [...MOVIE_GENRES, ...TV_GENRES]) {
     genreSlugMap[g.name.toLowerCase()] = g.slug;
   }
   const backdropUrl = getBackdropUrl(details.backdrop_path, 'original');
+  const ambientUrl = getBackdropUrl(details.backdrop_path, 'w780');
+  const posterUrl = getPosterUrl(details.poster_path, 'w500');
+
   const recommendationGenreIds = new Set(genres.map((genre) => genre.id));
   const recommended = (() => {
     const seen = new Set<number>();
@@ -225,14 +232,19 @@ export function WatchPageClient({
 
   if (isTitleBlocked) {
     return (
-      <div className="min-h-screen bg-black text-white pb-24 pt-[68px]">
-        <div className="nf-row-pad text-center pt-24">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl bg-white/[0.1] text-3xl ring-1 ring-white/[0.1]">
+      <div className="min-h-screen bg-[#06060a] text-white pb-24 pt-[72px]">
+        <div className="nf-row-pad pt-24 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-2xl">
             🚫
           </div>
-          <h2 className="mb-2 text-2xl font-bold text-white">This title is currently not available</h2>
-          <p className="mb-6 text-slate-400">This title has been restricted per content availability guidelines.</p>
-          <Link href="/" className="nf-focus inline-flex items-center gap-2 rounded-lg border border-white/[0.2] bg-white/[0.05] px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/[0.1] transition-colors cursor-pointer">
+          <h1 className="mb-2 text-2xl font-bold text-white">This title is currently not available</h1>
+          <p className="mb-6 text-sm text-slate-400">
+            This title has been restricted per content availability guidelines.
+          </p>
+          <Link
+            href="/"
+            className="nf-focus inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/[0.14]"
+          >
             Back to Home
           </Link>
         </div>
@@ -241,346 +253,477 @@ export function WatchPageClient({
   }
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-y-auto pb-32 pt-3 md:pt-5">
-      {/* HERO PLAYER */}
-      <div ref={playerSectionRef} className="nf-row-pad">
-        <VidSrcPlayer
-          type={type}
-          tmdbId={tmdbId}
-          imdbId={details.external_ids?.imdb_id ?? null}
-          season={selectedSeason}
-          episode={selectedEpisode}
-          title={title}
-          releaseYear={year}
-          voteAverage={details.vote_average}
-          backdropUrl={backdropUrl}
-          isPlaying={isPlaying}
-          onPlay={handlePlay}
-          onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
-          hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
-        />
-      </div>
+    <div className="relative min-h-screen bg-[#06060a] text-white pb-24">
+      {/* Subtle ambient theater glow behind the player */}
+      {ambientUrl && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-25 blur-3xl"
+        >
+          <img src={ambientUrl} alt="" className="h-full w-full scale-110 object-cover object-center" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#06060a]/30 via-[#06060a]/75 to-[#06060a]" />
+        </div>
+      )}
 
-      {/* TITLE & METADATA */}
-      <div className="nf-row-pad">
-        <div className="md:max-w-6xl md:mx-auto">
-          <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02] px-6 py-8 sm:px-8 sm:py-10">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-              <div>
-                <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">{title}</h1>
-                <div className="flex items-center gap-3 mt-3 text-sm text-slate-400">
-                  {year && <span>{year}</span>}
-                  <span className="w-px h-4 bg-white/[0.1]" aria-hidden="true" />
-                  {type === 'tv' ? (
-                    <span>{seasons.length || 1} Seasons</span>
-                  ) : runtime > 0 ? (
-                    <span>{formatRuntime(runtime)}</span>
-                  ) : null}
-                  {genres.slice(0, 4).map((g) => {
-                    const slug = genreSlugMap[g.name.toLowerCase()];
-                    return (
-                      <Link
-                        key={g.id}
-                        href={slug ? `/genre/${slug}` : `/genre/${encodeURIComponent(g.name)}`}
-                        className="no-scrollbar"
-                      >
-                        <span className="px-2.5 py-0.5 rounded border border-white/[0.1] text-xs text-slate-300 hover:text-white transition-colors cursor-pointer">
-                          {g.name}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="flex items-center gap-3 sm:gap-4">
-                <button
-                  onClick={handlePlay}
-                  className={cn(
-                    'nf-focus flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-black shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer',
-                    isPlaying ? 'bg-white text-black' : 'bg-white text-black'
-                  )}
-                >
-                  {playAnim ? (
-                    <Play className="h-5 w-5 fill-current animate-pulse" />
-                  ) : (
-                    isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />
-                  )}
-                  <span>{isPlaying ? 'Pause' : 'Play'}</span>
-                </button>
-              </div>
-            </div>
-
-            <p className="text-slate-300 leading-relaxed text-lg max-w-2xl mb-8">
-              {details.overview || 'Stream this title in stunning high definition.'}
-            </p>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handleToggleFavorite}
-                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.02] backdrop-blur-md hover:border-white/[0.2] hover:bg-white/[0.05] transition-all cursor-pointer"
-                title={isFav ? 'Remove from My List' : 'Add to My List'}
-              >
-                {isFav ? (
-                  <Check className="h-5 w-5 text-white" />
-                ) : (
-                  <Plus className="h-5 w-5" />
-                )}
-              </button>
-              <button
-                onClick={() => setLiked((p) => !p)}
-                className={cn(
-                  'nf-focus flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition-all hover:scale-105 cursor-pointer',
-                  liked
-                    ? 'border-white/[0.2] bg-white/[0.1] text-white shadow-lg'
-                    : 'border-white/[0.1] bg-white/[0.02] text-white hover:border-white/[0.2] hover:bg-white/[0.05]'
-                )}
-                title="Rate Title"
-              >
-                <ThumbsUp className="h-5 w-5" />
-              </button>
-              <button
-                onClick={handleShare}
-                className="nf-focus flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.02] backdrop-blur-md hover:border-white/[0.2] hover:bg-white/[0.05] transition-all cursor-pointer"
-                title="Share"
-              >
-                <Share2 className="h-5 w-5" />
-              </button>
-            </div>
+      <div className="relative z-10 mx-auto max-w-[1440px] space-y-10 pt-3 md:space-y-12 md:pt-5">
+        {/* COMPACT BREADCRUMB BAR */}
+        <div className="nf-row-pad">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+            <Link
+              href={type === 'tv' ? '/tv' : '/movies'}
+              className="nf-focus inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{type === 'tv' ? 'TV Shows' : 'Movies'}</span>
+            </Link>
+            <span className="text-slate-600" aria-hidden="true">/</span>
+            <span className="truncate text-slate-300">{title}</span>
           </div>
         </div>
-      </div>
 
-      {/* CAST */}
-      {cast.length > 0 && (
-        <div className="nf-row-pad">
-          <div className="md:max-w-6xl md:mx-auto">
-            <h3 className="text-[16px] font-bold text-white mb-4 flex items-center gap-2">
-              <Layers className="h-4 w-4" />
-              Cast
-            </h3>
-            <div className="flex overflow-x-auto gap-4 no-scrollbar pb-2 sm:pb-0">
+        {/* HERO PLAYER */}
+        <div ref={playerSectionRef} className="nf-row-pad -mt-6 md:-mt-8">
+          <VidSrcPlayer
+            type={type}
+            tmdbId={tmdbId}
+            imdbId={details.external_ids?.imdb_id ?? null}
+            season={selectedSeason}
+            episode={selectedEpisode}
+            title={title}
+            releaseYear={year}
+            voteAverage={details.vote_average}
+            backdropUrl={backdropUrl}
+            isPlaying={isPlaying}
+            onPlay={handlePlay}
+            onNextEpisode={type === 'tv' ? handleNextEpisode : undefined}
+            hasNextEpisode={type === 'tv' && seasonEpisodes.length > selectedEpisode}
+          />
+        </div>
+
+        {/* EDITORIAL TITLE & METADATA CARD */}
+        <section className="nf-row-pad" aria-label="Title details">
+          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#0d0e16]/95 via-[#0b0c12]/95 to-[#090a0f]/95 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-7 md:p-9">
+            <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+              {/* Poster thumbnail (desktop/tablet) */}
+              {details.poster_path && (
+                <div className="hidden shrink-0 md:block">
+                  <div className="aspect-[2/3] w-[180px] overflow-hidden rounded-xl border border-white/[0.1] bg-[#141520] shadow-2xl lg:w-[205px]">
+                    <img
+                      src={posterUrl}
+                      alt={`${title} poster`}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Details */}
+              <div className="min-w-0 flex-1 space-y-5">
+                <div className="space-y-3">
+                  {/* Type + status pills */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-600/10 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-red-400">
+                      {type === 'tv' ? <Tv className="h-3 w-3" aria-hidden="true" /> : <Film className="h-3 w-3" aria-hidden="true" />}
+                      {type === 'tv' ? 'TV Series' : 'Movie'}
+                    </span>
+                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-300">
+                      HD
+                    </span>
+                  </div>
+
+                  {/* Title */}
+                  <h1 className="text-balance text-2xl font-black tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
+                    {title}
+                  </h1>
+
+                  {/* Meta line */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-slate-300 sm:text-sm">
+                    {details.vote_average > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/25 bg-amber-500/15 px-2 py-0.5 text-amber-300 font-bold">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                        {details.vote_average.toFixed(1)}
+                      </span>
+                    )}
+                    {year && (
+                      <span className="inline-flex items-center gap-1.5 text-slate-300">
+                        <Calendar className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        {year}
+                      </span>
+                    )}
+                    {type === 'tv' ? (
+                      <span className="inline-flex items-center gap-1.5 text-slate-300">
+                        <Layers className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        {seasons.length || 1} {seasons.length === 1 ? 'Season' : 'Seasons'}
+                      </span>
+                    ) : runtime > 0 ? (
+                      <span className="inline-flex items-center gap-1.5 text-slate-300">
+                        <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        {formatRuntime(runtime)}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {/* Genre pills */}
+                  {genres.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      {genres.slice(0, 5).map((g) => {
+                        const slug = genreSlugMap[g.name.toLowerCase()];
+                        return (
+                          <Link
+                            key={g.id}
+                            href={slug ? `/genre/${slug}` : `/genre/${encodeURIComponent(g.name)}`}
+                            className="nf-focus rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+                          >
+                            {g.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Synopsis */}
+                <p className="max-w-3xl text-sm leading-relaxed text-slate-300/90 sm:text-[15.5px]">
+                  {details.overview || 'Stream this title in stunning high definition on FilmFlix.'}
+                </p>
+
+                {/* Unified Action Bar */}
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handlePlay}
+                    className="nf-focus inline-flex items-center gap-2 rounded-full bg-[#e50914] px-6 py-2.5 text-sm font-bold text-white shadow-[0_6px_24px_rgba(229,9,20,0.4)] transition-all hover:scale-[1.02] hover:bg-[#ff1f2d] active:scale-95 cursor-pointer"
+                  >
+                    {playAnim ? (
+                      <Play className="h-4 w-4 fill-current animate-pulse" aria-hidden="true" />
+                    ) : isPlaying ? (
+                      <Pause className="h-4 w-4 fill-current" aria-hidden="true" />
+                    ) : (
+                      <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                    )}
+                    <span>{isPlaying ? 'Pause Player' : 'Watch Now'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleFavorite}
+                    className={cn(
+                      'nf-focus inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer',
+                      isFav
+                        ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
+                        : 'border-white/[0.12] bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
+                    )}
+                    aria-label={isFav ? 'Remove from My List' : 'Add to My List'}
+                  >
+                    {isFav ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+                    <span>{isFav ? 'In My List' : 'My List'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setLiked((p) => !p)}
+                    className={cn(
+                      'nf-focus inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer',
+                      liked
+                        ? 'border-amber-400/30 bg-amber-500/15 text-amber-300'
+                        : 'border-white/[0.12] bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
+                    )}
+                    aria-label="Like title"
+                  >
+                    <ThumbsUp className={cn('h-4 w-4', liked && 'fill-current')} aria-hidden="true" />
+                    <span className="hidden sm:inline">{liked ? 'Liked' : 'Like'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="nf-focus inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition-all hover:border-white/25 hover:bg-white/[0.09] hover:text-white sm:text-sm cursor-pointer"
+                    aria-label="Share title"
+                  >
+                    {copied ? <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
+                    <span>{copied ? 'Copied!' : 'Share'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* TOP CAST */}
+        {cast.length > 0 && (
+          <section className="nf-row-pad" aria-label="Cast">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="h-5 w-1 rounded-full bg-[#e50914]" aria-hidden="true" />
+              <Users className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <h2 className="text-[17px] font-bold tracking-tight text-white md:text-[20px]">
+                Top Cast
+              </h2>
+            </div>
+            <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
               {cast.map((person) => (
                 <CastMember key={person.id} person={person} />
               ))}
             </div>
-          </div>
-        </div>
-      )}
+          </section>
+        )}
 
-      {/* TABS */}
-      <div className="nf-row-pad border-b border-white/[0.08]">
-        <div className="md:max-w-6xl md:mx-auto">
-          <div className="flex overflow-x-auto gap-1 no-scrollbar pb-4 sm:pb-0">
-            {hasEpisodes && (
+        {/* TABS & CONTENT */}
+        <section className="nf-row-pad space-y-6" aria-label="Additional content">
+          {/* Pill / underline tab bar */}
+          <div className="flex items-center justify-between gap-4 border-b border-white/[0.07]">
+            <div className="no-scrollbar flex items-center gap-1 overflow-x-auto" role="tablist">
+              {hasEpisodes && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'episodes'}
+                  onClick={() => setActiveTab('episodes')}
+                  className={cn(
+                    'relative inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-xs font-semibold transition-colors sm:text-sm cursor-pointer',
+                    activeTab === 'episodes' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                  )}
+                >
+                  <Layers className="h-4 w-4" aria-hidden="true" />
+                  <span>Episodes</span>
+                  {activeTab === 'episodes' && (
+                    <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#e50914]" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+
               <button
-                onClick={() => setActiveTab('episodes')}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'more'}
+                onClick={() => setActiveTab('more')}
                 className={cn(
-                  'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap',
-                  activeTab === 'episodes'
-                    ? 'border-white text-white pb-[2px]'
-                    : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
+                  'relative inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-xs font-semibold transition-colors sm:text-sm cursor-pointer',
+                  activeTab === 'more' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                 )}
               >
-                <Layers className="h-4 w-4" /> Episodes
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>More Like This</span>
+                {recommended.length > 0 && (
+                  <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                    {recommended.length}
+                  </span>
+                )}
+                {activeTab === 'more' && (
+                  <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#e50914]" aria-hidden="true" />
+                )}
               </button>
-            )}
-            <button
-              onClick={() => setActiveTab('more')}
-              className={cn(
-                'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap',
-                activeTab === 'more'
-                  ? 'border-white text-white pb-[2px]'
-                  : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
-              )}
-            >
-              <Layers className="h-4 w-4" /> More Like This
-            </button>
-            <button
-              onClick={() => setActiveTab('trailers')}
-              className={cn(
-                'flex items-center gap-2 px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap',
-                activeTab === 'trailers'
-                  ? 'border-white text-white pb-[2px]'
-                  : 'border-transparent text-slate-400 hover:text-white hover:border-white/20'
-              )}
-            >
-              <Film className="h-4 w-4" /> Trailers &amp; More
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* SEASON SELECTOR (TV) */}
-      {type === 'tv' && seasons.length > 0 && (
-        <div className="nf-row-pad">
-          <div className="md:max-w-6xl md:mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-              <h3 className="text-[16px] font-bold text-white flex items-center gap-2">
-                <Layers className="h-4 w-4" />
-                Episodes
-              </h3>
-              <div className="w-full sm:w-auto">
-                <div className="relative">
-                  <select
-                    value={selectedSeason}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setSelectedSeason(val);
-                      setSelectedEpisode(1);
-                      setIsPlaying(false);
-                    }}
-                    className="nf-focus appearance-none w-full sm:w-auto rounded-lg border border-white/[0.1] bg-white/[0.02] px-4 py-2 text-sm font-medium text-white hover:border-white/[0.2] cursor-pointer shadow-lg"
-                  >
-                    {seasons.map((s) => (
-                      <option key={s.season_number} value={s.season_number}>
-                        Season {s.season_number} ({s.episode_count} Episodes)
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                </div>
-              </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'trailers'}
+                onClick={() => setActiveTab('trailers')}
+                className={cn(
+                  'relative inline-flex items-center gap-2 whitespace-nowrap px-4 py-3 text-xs font-semibold transition-colors sm:text-sm cursor-pointer',
+                  activeTab === 'trailers' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                )}
+              >
+                <Film className="h-4 w-4" aria-hidden="true" />
+                <span>Trailers</span>
+                {trailers.length > 0 && (
+                  <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                    {trailers.length}
+                  </span>
+                )}
+                {activeTab === 'trailers' && (
+                  <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#e50914]" aria-hidden="true" />
+                )}
+              </button>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* TAB CONTENT */}
-      <div className="md:max-w-6xl md:mx-auto nf-row-pad pb-24">
-        {activeTab === 'episodes' && type === 'tv' && (
-          <section className="space-y-6">
-            {type === 'tv' && seasons.length === 0 && (
-              <p className="text-sm text-slate-400 py-6">No seasons available.</p>
-            )}
-            {loadingEpisodes && (
-              <div className="divide-y divide-white/[0.05]">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 py-3.5 px-2 sm:py-5 sm:px-4 animate-pulse">
-                    <div className="hidden sm:block text-xl md:text-2xl font-medium text-slate-500 w-8 text-center flex-shrink-0">01</div>
-                    <div className="w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md bg-white/[0.03] flex-shrink-0" />
-                    <div className="flex-1 min-w-0 ml-3 sm:ml-4 space-y-1.5">
-                      <div className="h-5 w-1/3 bg-white/[0.03] rounded" />
-                      <div className="h-4 w-full bg-white/[0.03] rounded" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {!loadingEpisodes && seasonEpisodes.length === 0 && (
-              <p className="text-sm text-slate-400 py-6">No episodes found for Season {selectedSeason}.</p>
-            )}
-            {!loadingEpisodes && seasonEpisodes.length > 0 && (
-              <div className="flex flex-col divide-y divide-white/[0.05]">
-                {seasonEpisodes.map((ep) => {
-                  const isCurrent = ep.episode_number === selectedEpisode;
-                  const epUrl = getBackdropUrl(ep.still_path, 'w342');
-                  const epRuntime = ep.runtime ? `${ep.runtime}m` : '';
-                  return (
-              <div key={ep.id} className="flex items-center gap-3 sm:gap-4">
-                <button
-                      onClick={() => handleEpisodeSelect(selectedSeason, ep.episode_number)}
-                      className={cn(
-                        'group relative flex items-start gap-3 py-3.5 px-2 sm:py-5 sm:px-4 transition-colors rounded-md cursor-pointer',
-                        isCurrent
-                          ? 'bg-white/[0.05]'
-                          : 'hover:bg-white/[0.03]'
-                      )}
+          {/* EPISODES TAB */}
+          {activeTab === 'episodes' && type === 'tv' && (
+            <div className="space-y-5">
+              {seasons.length > 0 && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs font-medium text-slate-400 sm:text-sm">
+                    Showing episodes for <span className="font-semibold text-white">Season {selectedSeason}</span>
+                  </p>
+                  <div className="relative w-full sm:w-auto">
+                    <select
+                      value={selectedSeason}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setSelectedSeason(val);
+                        setSelectedEpisode(1);
+                        setIsPlaying(false);
+                      }}
+                      className="nf-focus w-full appearance-none rounded-xl border border-white/[0.12] bg-[#0e0f18] py-2.5 pl-4 pr-10 text-sm font-semibold text-white transition-colors hover:border-white/25 sm:w-auto cursor-pointer"
                     >
-                      <span className="hidden sm:block text-xl md:text-2xl font-medium text-slate-400 w-8 text-center flex-shrink-0">
-                        {ep.episode_number}
-                      </span>
-                      <div className="relative w-28 xs:w-32 sm:w-40 md:w-44 aspect-video rounded-md overflow-hidden flex-shrink-0 bg-white/[0.02]">
-                        <img
-                          src={epUrl}
-                          alt=""
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black shadow-lg">
-                            <Play className="ml-0.5 h-4 w-4 fill-current" />
-                          </span>
-                        </div>
-                        {isCurrent && (
-                          <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/[0.2]" />
-                        )}
+                      {seasons.map((s) => (
+                        <option key={s.season_number} value={s.season_number} className="bg-[#0e0f18] text-white">
+                          Season {s.season_number} ({s.episode_count} Episodes)
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  </div>
+                </div>
+              )}
+
+              {loadingEpisodes && (
+                <div className="space-y-2.5">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-4 rounded-xl border border-white/[0.05] bg-white/[0.02] p-3 animate-pulse">
+                      <div className="aspect-video w-32 shrink-0 rounded-lg bg-white/[0.05] sm:w-44" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 w-1/3 rounded bg-white/[0.06]" />
+                        <div className="h-3.5 w-full rounded bg-white/[0.04]" />
                       </div>
-                      <div className="flex-1 min-w-0 ml-3 sm:ml-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className={cn(
-                            'truncate text-white font-semibold text-sm sm:text-base line-clamp-1',
-                            isCurrent && 'text-white'
-                          )}>
-                            <span className="sm:hidden text-slate-400 mr-1">{ep.episode_number}.</span>
-                            {ep.name}
-                          </h3>
-                          {epRuntime && (
-                            <span className="text-xs sm:text-sm text-slate-400 font-medium flex-shrink-0 ml-2 sm:ml-4">
-                              {epRuntime}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!loadingEpisodes && seasonEpisodes.length === 0 && (
+                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] py-12 text-center text-sm text-slate-400">
+                  No episodes found for Season {selectedSeason}.
+                </div>
+              )}
+
+              {!loadingEpisodes && seasonEpisodes.length > 0 && (
+                <div className="space-y-2.5">
+                  {seasonEpisodes.map((ep) => {
+                    const isCurrent = ep.episode_number === selectedEpisode;
+                    const epUrl = getBackdropUrl(ep.still_path, 'w342');
+                    const epRuntime = ep.runtime ? `${ep.runtime}m` : '';
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        onClick={() => handleEpisodeSelect(selectedSeason, ep.episode_number)}
+                        className={cn(
+                          'group relative flex w-full items-start gap-3.5 rounded-xl border p-3 text-left transition-all duration-200 sm:items-center sm:gap-5 sm:p-4 cursor-pointer',
+                          isCurrent
+                            ? 'border-red-500/35 bg-red-600/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.4)]'
+                            : 'border-white/[0.06] bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]'
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'hidden w-8 shrink-0 text-center text-lg font-bold sm:block',
+                            isCurrent ? 'text-[#e50914]' : 'text-slate-500 group-hover:text-slate-300'
+                          )}
+                        >
+                          {String(ep.episode_number).padStart(2, '0')}
+                        </span>
+
+                        <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-[#12131c] sm:w-44">
+                          <img
+                            src={epUrl}
+                            alt={ep.name}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/45" />
+                          <div
+                            className={cn(
+                              'absolute inset-0 flex items-center justify-center transition-opacity',
+                              isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                'flex h-9 w-9 items-center justify-center rounded-full shadow-lg',
+                                isCurrent ? 'bg-[#e50914] text-white' : 'bg-white text-black'
+                              )}
+                            >
+                              <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
                             </span>
+                          </div>
+                          {isCurrent && (
+                            <div className="absolute inset-x-0 bottom-0 h-1 bg-[#e50914]" />
                           )}
                         </div>
-                        <p className="mt-1 sm:mt-1.5 line-clamp-2 text-xs sm:text-sm text-slate-400 leading-relaxed">
-                          {ep.overview || 'Episode description unavailable.'}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="line-clamp-1 text-sm font-bold text-white sm:text-base">
+                              <span className="mr-1.5 text-slate-400 sm:hidden">{ep.episode_number}.</span>
+                              {ep.name}
+                            </h3>
+                            {epRuntime && (
+                              <span className="shrink-0 rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                                {epRuntime}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400 sm:text-[13.5px]">
+                            {ep.overview || 'Episode description unavailable.'}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* MORE LIKE THIS TAB */}
+          {activeTab === 'more' && (
+            <div>
+              {recommended.length === 0 ? (
+                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] py-12 text-center text-sm text-slate-400">
+                  No similar titles available.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                  {recommended.map((item) => (
+                    <MediaCard key={`${item.media_type}-${item.id}`} {...item} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TRAILERS TAB */}
+          {activeTab === 'trailers' && (
+            <div>
+              {trailers.length === 0 ? (
+                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] py-12 text-center text-sm text-slate-400">
+                  No trailers available for this title.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {trailers.map((video) => (
+                    <button
+                      key={video.id}
+                      type="button"
+                      onClick={() => window.open(`https://www.youtube.com/watch?v=${video.key}`, '_blank', 'noopener,noreferrer')}
+                      className="group relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#12131c] text-left transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:shadow-2xl cursor-pointer"
+                    >
+                      <img
+                        src={`https://img.youtube.com/vi/${video.key}/maxresdefault.jpg`}
+                        alt={video.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white shadow-xl backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:border-[#e50914] group-hover:bg-[#e50914]">
+                          <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+                        </span>
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-3.5">
+                        <h3 className="line-clamp-1 text-sm font-bold text-white">{video.name}</h3>
+                        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-300/80">
+                          {video.type}
                         </p>
                       </div>
                     </button>
-                  </div>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
               )}
-            </section>
+            </div>
           )}
-        {activeTab === 'more' && (
-          <section>
-            {recommended.length === 0 ? (
-              <p className="text-sm text-slate-400 py-6">No similar titles available.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                {recommended.map((item) => (
-                  <MediaCard key={`${item.media_type}-${item.id}`} {...item} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-        {activeTab === 'trailers' && (
-          <section>
-            {trailers.length === 0 ? (
-              <p className="text-sm text-slate-400 py-6">No trailers available for this title.</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {trailers.map((video) => (
-                  <div
-                    key={video.id}
-                    className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-white/[0.02] border border-white/[0.08] cursor-pointer hover:border-white/[0.2] transition-colors"
-                    onClick={() => {
-                      window.open(`https://www.youtube.com/watch?v=${video.key}`, '_blank');
-                    }}
-                  >
-                    <img
-                      src={`https://img.youtube.com/vi/${video.key}/maxresdefault.jpg`}
-                      alt={video.name}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                    <div className="absolute bottom-3 left-3 right-3">
-                      <h3 className="text-sm font-bold text-white line-clamp-2">{video.name}</h3>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-xl">
-                        <Play className="ml-0.5 h-6 w-6 fill-current" />
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+        </section>
       </div>
     </div>
   );

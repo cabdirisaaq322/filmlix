@@ -140,15 +140,15 @@ export function MediaCard({
       <div className="mt-2.5 px-0.5">
         <Link
           href={href}
-          className="line-clamp-1 text-[13.5px] font-semibold text-slate-100 transition-colors duration-200 group-hover/card:text-white md:text-[14px]"
+          className="line-clamp-1 text-[13px] font-semibold tracking-[-0.01em] text-slate-100 transition-colors duration-200 group-hover/card:text-white md:text-[13.5px]"
           title={displayTitle}
         >
           {displayTitle}
         </Link>
-        <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
+        <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
           {year && <span>{year}</span>}
-          <span className="h-1 w-1 rounded-full bg-slate-600" aria-hidden="true" />
-          <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider text-slate-300">
+          {year && <span className="h-1 w-1 rounded-full bg-slate-600" aria-hidden="true" />}
+          <span className="text-[10px] uppercase tracking-wider text-slate-400/90">
             {media_type === 'tv' ? 'Series' : 'Movie'}
           </span>
         </div>

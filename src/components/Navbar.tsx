@@ -82,29 +82,25 @@ export function Navbar() {
         className={cn(
           'nf-header fixed inset-x-0 top-0 z-50 h-[96px] transition-all duration-300 md:h-[70px]',
           scrolled
-            ? 'border-b border-white/[0.08] bg-[#08080c]/85 shadow-2xl backdrop-blur-xl'
-            : 'bg-gradient-to-b from-[#08080c]/90 via-[#08080c]/40 to-transparent'
+            ? 'border-b border-white/[0.07] bg-[#06060a]/88 shadow-[0_8px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl'
+            : 'bg-gradient-to-b from-[#06060a]/95 via-[#06060a]/55 to-transparent'
         )}
         aria-label="Main navigation"
       >
         <div className="nf-row-pad flex h-[56px] items-center justify-between gap-3 md:h-[70px] md:gap-6">
           {/* Left Brand + Nav links */}
-          <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6 lg:gap-10">
+          <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6 lg:gap-8">
             <Link
               href="/"
               aria-label="FilmFlix home"
-              className="nf-focus group relative shrink-0 select-none whitespace-nowrap text-[17px] font-black uppercase tracking-[-0.03em] text-white transition-transform duration-200 hover:scale-[1.02] sm:text-[21px] md:text-[25px]"
+              className="nf-focus group relative shrink-0 select-none whitespace-nowrap text-[19px] font-black uppercase tracking-[-0.04em] text-white transition-transform duration-200 hover:scale-[1.02] sm:text-[21px] md:text-[23px]"
             >
-              <span className="bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
-                Film
-              </span>
-              <span className="text-[#e50914] drop-shadow-[0_0_16px_rgba(229,9,20,0.65)] transition-all group-hover:drop-shadow-[0_0_22px_rgba(229,9,20,0.9)]">
-                Flix
-              </span>
+              <span className="text-white">Film</span>
+              <span className="text-[#e50914]">Flix</span>
             </Link>
 
             <nav
-              className="no-scrollbar hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex md:gap-3 lg:gap-4"
+              className="no-scrollbar hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex"
               aria-label="Primary"
             >
               {NAV_ITEMS.map(({ href, label }, index) => {
@@ -115,34 +111,31 @@ export function Navbar() {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'nf-focus relative whitespace-nowrap px-2.5 py-1.5 text-[11px] font-medium transition-all duration-200 sm:text-[13px] md:text-[14px]',
-                      index >= 4 && 'hidden md:inline-block',
+                      'nf-focus relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200',
+                      index >= 4 && 'hidden lg:inline-block',
                       active
-                        ? 'font-semibold text-white'
-                        : 'text-slate-300/80 hover:text-white'
+                        ? 'bg-white/[0.11] font-semibold text-white'
+                        : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
                     )}
                   >
                     {label}
-                    {active && (
-                      <span
-                        className="absolute inset-x-2 -bottom-1 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#e50914] to-transparent shadow-[0_0_8px_rgba(229,9,20,0.8)]"
-                        aria-hidden="true"
-                      />
-                    )}
                   </Link>
                 );
               })}
             </nav>
           </div>
 
-          {/* Right cluster: Search bar / icon + hamburger */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          {/* Right cluster: Search pill + menu */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <Link
               href="/search"
               aria-label="Search movies and series"
-              className="nf-focus group flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-200 backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white sm:h-10 sm:w-10"
+              className="nf-focus group flex h-9 items-center justify-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 text-slate-300 backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white lg:px-4"
             >
-              <Search className="h-4 w-4 transition-transform group-hover:scale-110 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
+              <Search className="h-4 w-4 transition-transform group-hover:scale-105" strokeWidth={2.2} />
+              <span className="hidden text-[12.5px] font-medium text-slate-400 transition-colors group-hover:text-white lg:inline">
+                Search
+              </span>
             </Link>
 
             <button
@@ -151,12 +144,12 @@ export function Navbar() {
               aria-expanded={menuOpen}
               aria-controls="nf-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] sm:h-10 sm:w-10"
+              className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-slate-200 backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
             >
               {menuOpen ? (
-                <X className="h-5 w-5" strokeWidth={2.2} />
+                <X className="h-4 w-4" strokeWidth={2.2} />
               ) : (
-                <Menu className="h-5 w-5" strokeWidth={2.2} />
+                <Menu className="h-4 w-4" strokeWidth={2.2} />
               )}
             </button>
           </div>

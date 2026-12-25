@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { Play, ChevronLeft, ChevronRight, Info, Star, Film, Tv } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getBackdropUrl, getPosterUrl } from '@/lib/tmdb';
@@ -24,7 +24,7 @@ interface HeroCarouselProps {
   items: HeroItem[];
 }
 
-const SLIDE_DURATION = 520;
+const SLIDE_DURATION = 480;
 
 const VIEWPORT_CONFIG = {
   mobile: {
@@ -56,12 +56,12 @@ const VIEWPORT_CONFIG = {
 type ViewportMode = keyof typeof VIEWPORT_CONFIG;
 
 export function HeroCarousel({ items }: HeroCarouselProps) {
-  // Keep the active copy in the middle set so full neighbors stay visible at each wrap.
+  // Keep the active copy in the middle set so neighbors stay visible at each wrap.
   const [currentIndex, setCurrentIndex] = useState(items.length);
   const [autoPlay, setAutoPlay] = useState(true);
   const [paused, setPaused] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [skipTrackTransition, setSkipTrackTransition] = useState(false);
+  const [skipTrackTransition, setSkipTrackTransition] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -70,34 +70,44 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const applyWidth = useCallback((width: number) => {
+    setContainerWidth(width);
+    if (width < 640) {
+      setViewportMode('mobile');
+    } else if (width < 1024) {
+      setViewportMode('tablet');
+    } else {
+      setViewportMode('desktop');
+    }
+  }, []);
+
+  // Measure before first paint to prevent the initial slide jump/lag.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    applyWidth(container.getBoundingClientRect().width);
+    const raf = requestAnimationFrame(() => setSkipTrackTransition(false));
+    return () => cancelAnimationFrame(raf);
+  }, [applyWidth]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
-    const updateViewport = (width: number) => {
-      setContainerWidth(width);
-      if (width < 640) {
-        setViewportMode('mobile');
-      } else if (width < 1024) {
-        setViewportMode('tablet');
-      } else {
-        setViewportMode('desktop');
-      }
-    };
-
-    const observer = new ResizeObserver(([entry]) => updateViewport(entry.contentRect.width));
+    const observer = new ResizeObserver(([entry]) => {
+      applyWidth(entry.contentRect.width);
+    });
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [applyWidth]);
 
   const cfg = VIEWPORT_CONFIG[viewportMode];
+  const hasMeasured = containerWidth > 0;
 
   const getTranslateX = useCallback(
     (index: number, extraOffset = 0) => {
       if (containerWidth === 0) return 0;
       const slideWidth = Math.min((containerWidth * cfg.slideWidthPercent) / 100, cfg.maxSlideWidth);
-      const totalSlideUnit = slideWidth + cfg.gapPx;
-      return -(index * totalSlideUnit) + extraOffset;
+      return -(index * (slideWidth + cfg.gapPx)) + extraOffset;
     },
     [containerWidth, cfg.slideWidthPercent, cfg.gapPx, cfg.maxSlideWidth]
   );
@@ -140,15 +150,15 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
   useEffect(() => {
     if (!isAnimating) return;
-    const timeout = window.setTimeout(finishTrackTransition, SLIDE_DURATION + 150);
+    const timeout = window.setTimeout(finishTrackTransition, SLIDE_DURATION + 120);
     return () => window.clearTimeout(timeout);
   }, [isAnimating, currentIndex, finishTrackTransition]);
 
   useEffect(() => {
-    if (!autoPlay || paused || items.length <= 1 || isAnimating) return;
+    if (!autoPlay || paused || items.length <= 1 || isAnimating || !hasMeasured) return;
     const interval = setInterval(goToNext, 6000);
     return () => clearInterval(interval);
-  }, [autoPlay, paused, items.length, isAnimating, goToNext]);
+  }, [autoPlay, paused, items.length, isAnimating, hasMeasured, goToNext]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') goToPrev();
@@ -164,8 +174,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (touchStart === null || !isDragging) return;
-    const diff = e.touches[0].clientX - touchStart;
-    setDragOffset(diff);
+    setDragOffset(e.touches[0].clientX - touchStart);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
@@ -226,21 +235,12 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
   if (!items.length) return null;
 
   const activeItemIndex = currentIndex % items.length;
-  const currentItem = items[activeItemIndex];
-  const ambientBackdrop = cfg.useBackdrop
-    ? currentItem.backdrop_path
-      ? getBackdropUrl(currentItem.backdrop_path, 'w1280')
-      : getPosterUrl(currentItem.poster_path, 'w500')
-    : null;
-
   const baseTranslateX = getTranslateX(currentIndex);
-  const dragTranslateX = isDragging ? dragOffset : 0;
-  const translateX = baseTranslateX + dragTranslateX;
+  const translateX = baseTranslateX + (isDragging ? dragOffset : 0);
 
-  const slideWidth =
-    containerWidth > 0
-      ? Math.min((containerWidth * cfg.slideWidthPercent) / 100, cfg.maxSlideWidth)
-      : 320;
+  const slideWidth = hasMeasured
+    ? Math.min((containerWidth * cfg.slideWidthPercent) / 100, cfg.maxSlideWidth)
+    : 320;
   const slideHeight = Math.round(slideWidth * cfg.heightRatio);
   const sidePadding = Math.max(0, (containerWidth - slideWidth) / 2);
 
@@ -251,22 +251,15 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       onKeyDown={handleKeyDown}
       tabIndex={0}
     >
-      {/* Ambient cinematic glow behind the active slide */}
-      {containerWidth >= 640 && ambientBackdrop && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden opacity-35 blur-3xl transition-all duration-700"
-        >
-          <img
-            src={ambientBackdrop}
-            alt=""
-            className="h-full w-full scale-110 object-cover object-center"
-            loading="lazy"
-            fetchPriority="low"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#08080c]/60 to-[#08080c]" />
-        </div>
-      )}
+      {/* Zero-cost CSS ambient glow (replaces heavy GPU blur-3xl image) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[360px]"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 60% at 50% 0%, rgba(229,9,20,0.12) 0%, rgba(30,22,55,0.12) 45%, transparent 80%)',
+        }}
+      />
 
       {/* Centered Peek-a-Boo Container */}
       <div
@@ -285,13 +278,18 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
           setPaused(false);
         }}
       >
-        <div className="relative w-full overflow-visible cursor-grab active:cursor-grabbing">
+        <div
+          className={cn(
+            'relative w-full overflow-visible cursor-grab active:cursor-grabbing transition-opacity duration-200',
+            hasMeasured ? 'opacity-100' : 'opacity-0'
+          )}
+        >
           <div
             onTransitionEnd={handleTrackTransitionEnd}
             className={cn(
               'flex items-center',
-              'transition-transform duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
-              (isDragging || skipTrackTransition) && 'transition-none'
+              'transition-transform duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+              (isDragging || skipTrackTransition || !hasMeasured) && 'transition-none'
             )}
             style={{
               transform: `translate3d(${translateX}px, 0, 0)`,
@@ -303,25 +301,30 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             aria-label="Featured titles"
           >
             {[...items, ...items, ...items].map((item, position) => {
-              const itemIndex = position % items.length;
+              const distance = Math.abs(position - currentIndex);
+              const isNear = distance <= 2;
               const isActive = position === currentIndex;
+              const itemIndex = position % items.length;
               const itemTitle = item.title || item.name || 'Featured Title';
               const itemYear = item.release_date?.slice(0, 4) || item.first_air_date?.slice(0, 4) || '';
               const itemIsSeries = item.media_type === 'tv';
-              const posterUrl = getPosterUrl(item.poster_path, 'w500');
-              const backdropUrl = item.backdrop_path
-                ? getBackdropUrl(item.backdrop_path, 'w1280')
-                : null;
               const watchHref = `/watch/${item.media_type}/${item.id}?mode=watch`;
               const infoHref = `/watch/${item.media_type}/${item.id}?mode=info`;
+
+              // Only build/load image URLs for slides within 2 slots of center.
+              const posterUrl = isNear ? getPosterUrl(item.poster_path, 'w500') : '';
+              const backdropUrl =
+                isNear && item.backdrop_path
+                  ? getBackdropUrl(item.backdrop_path, viewportMode === 'tablet' ? 'w780' : 'w1280')
+                  : null;
 
               return (
                 <div
                   key={`${item.id}-${position}`}
                   role="listitem"
                   className={cn(
-                    'relative shrink-0 select-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                    isDragging && 'transition-none',
+                    'relative shrink-0 select-none transition-[transform,opacity] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    (isDragging || !hasMeasured) && 'transition-none',
                     isActive
                       ? 'z-30 scale-100 opacity-100'
                       : 'z-10 scale-[0.94] opacity-45 hover:opacity-75 cursor-pointer'
@@ -341,128 +344,117 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                 >
                   <article
                     className={cn(
-                      'group relative h-full w-full overflow-hidden rounded-2xl bg-[#12131d] border transition-all duration-500',
+                      'group relative h-full w-full overflow-hidden rounded-2xl bg-[#10111a] border',
                       isActive
-                        ? 'border-white/20 shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_40px_rgba(229,9,20,0.16)]'
-                        : 'border-white/[0.06] shadow-xl'
+                        ? 'border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
+                        : 'border-white/[0.06] shadow-lg'
                     )}
                   >
-                    <picture className="block h-full w-full">
-                      {backdropUrl && (
-                        <source media="(min-width: 640px)" srcSet={backdropUrl} />
-                      )}
-                      <img
-                        src={posterUrl}
-                        alt={itemTitle}
-                        loading={isActive ? 'eager' : 'lazy'}
-                        fetchPriority={isActive ? 'high' : 'auto'}
-                        draggable={false}
-                        className={cn(
-                          'h-full w-full object-cover transition-transform duration-700',
-                          cfg.useBackdrop ? 'object-center' : 'object-top',
-                          isActive && 'group-hover:scale-[1.03]'
+                    {isNear && (
+                      <picture className="block h-full w-full">
+                        {backdropUrl && (
+                          <source media="(min-width: 640px)" srcSet={backdropUrl} />
                         )}
-                      />
-                    </picture>
+                        <img
+                          src={posterUrl}
+                          alt={itemTitle}
+                          loading={distance <= 1 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          fetchPriority={isActive ? 'high' : 'low'}
+                          draggable={false}
+                          className={cn(
+                            'h-full w-full object-cover',
+                            cfg.useBackdrop ? 'object-center' : 'object-top'
+                          )}
+                        />
+                      </picture>
+                    )}
 
-                    {/* Multi-layered cinematic scrim for crisp text contrast */}
+                    {/* Scrim */}
                     <div
                       className={cn(
-                        'pointer-events-none absolute inset-0 transition-opacity duration-500',
+                        'pointer-events-none absolute inset-0',
                         isActive
-                          ? 'bg-gradient-to-t from-[#08080c] via-[#08080c]/55 to-transparent opacity-100'
-                          : 'bg-[#08080c]/45 opacity-100'
+                          ? 'bg-gradient-to-t from-[#06060a] via-[#06060a]/55 to-transparent'
+                          : 'bg-[#06060a]/40'
                       )}
                     />
                     {isActive && cfg.useBackdrop && (
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08080c]/90 via-[#08080c]/35 to-transparent" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06060a]/85 via-[#06060a]/30 to-transparent" />
                     )}
 
-                    {/* Top-left rank / type pill on active slide */}
-                    <div
-                      className={cn(
-                        'absolute left-4 top-4 z-20 flex items-center gap-2 transition-all duration-300 md:left-7 md:top-6',
-                        isActive ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'
-                      )}
-                    >
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#e50914] shadow-[0_0_8px_#e50914]" />
-                        Trending #{activeItemIndex + 1}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-md">
-                        {itemIsSeries ? <Tv className="h-3 w-3" /> : <Film className="h-3 w-3" />}
-                        {itemIsSeries ? 'Series' : 'Movie'}
-                      </span>
-                    </div>
-
-                    {/* Bottom content overlay — active slide only */}
-                    <div
-                      className={cn(
-                        'absolute inset-x-0 bottom-0 z-20 p-4 sm:p-6 md:p-8 transition-all duration-300 ease-out',
-                        isActive
-                          ? 'opacity-100 translate-y-0 pointer-events-auto'
-                          : 'opacity-0 translate-y-4 pointer-events-none'
-                      )}
-                    >
-                      <div className="max-w-xl space-y-2 sm:space-y-2.5">
-                        {/* Meta row */}
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-200">
-                          {itemYear && <span>{itemYear}</span>}
-                          {itemYear && item.vote_average > 0 && (
-                            <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
-                          )}
-                          {item.vote_average > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-amber-300 border border-amber-400/25">
-                              <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
-                              {item.vote_average.toFixed(1)}
-                            </span>
-                          )}
-                          <span className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90">
-                            HD
+                    {/* Render heavy overlay controls ONLY on the active slide */}
+                    {isActive && (
+                      <>
+                        <div className="absolute left-4 top-4 z-20 flex items-center gap-2 md:left-7 md:top-6">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#e50914]" />
+                            Trending #{activeItemIndex + 1}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-sm">
+                            {itemIsSeries ? <Tv className="h-3 w-3" /> : <Film className="h-3 w-3" />}
+                            {itemIsSeries ? 'Series' : 'Movie'}
                           </span>
                         </div>
 
-                        {/* Title */}
-                        <h2 className="line-clamp-2 text-xl font-black tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-3xl md:text-4xl">
-                          {itemTitle}
-                        </h2>
+                        <div className="absolute inset-x-0 bottom-0 z-20 p-4 sm:p-6 md:p-8">
+                          <div className="max-w-xl space-y-2 sm:space-y-2.5">
+                            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-200">
+                              {itemYear && <span>{itemYear}</span>}
+                              {itemYear && item.vote_average > 0 && (
+                                <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
+                              )}
+                              {item.vote_average > 0 && (
+                                <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/25 bg-amber-500/20 px-2 py-0.5 text-amber-300">
+                                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                                  {item.vote_average.toFixed(1)}
+                                </span>
+                              )}
+                              <span className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90">
+                                HD
+                              </span>
+                            </div>
 
-                        {/* Synopsis on tablet/desktop */}
-                        {item.overview && (
-                          <p className="hidden sm:line-clamp-2 text-xs leading-relaxed text-slate-300/95 md:text-sm">
-                            {item.overview}
-                          </p>
-                        )}
+                            <h2 className="line-clamp-2 text-xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] sm:text-3xl md:text-4xl">
+                              {itemTitle}
+                            </h2>
 
-                        {/* CTAs */}
-                        <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:pt-2">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(watchHref);
-                            }}
-                            className="nf-focus inline-flex items-center justify-center gap-2 rounded-full bg-[#e50914] px-5 py-2.5 text-xs font-bold text-white shadow-[0_6px_24px_rgba(229,9,20,0.45)] transition-all hover:scale-[1.03] hover:bg-[#ff1f2d] active:scale-95 sm:px-6 sm:py-3 sm:text-sm cursor-pointer"
-                            aria-label={`Play ${itemTitle}`}
-                          >
-                            <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                            <span>Watch Now</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(infoHref);
-                            }}
-                            className="nf-focus inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black/55 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition-all hover:border-white/45 hover:bg-white/15 active:scale-95 sm:px-5 sm:py-3 sm:text-sm cursor-pointer"
-                            aria-label={`More details about ${itemTitle}`}
-                          >
-                            <Info className="h-4 w-4" aria-hidden="true" />
-                            <span>Details</span>
-                          </button>
+                            {item.overview && (
+                              <p className="hidden sm:line-clamp-2 text-xs leading-relaxed text-slate-300/95 md:text-sm">
+                                {item.overview}
+                              </p>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:pt-2">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  router.push(watchHref);
+                                }}
+                                className="nf-focus inline-flex items-center justify-center gap-2 rounded-full bg-[#e50914] px-5 py-2.5 text-xs font-bold text-white shadow-[0_6px_20px_rgba(229,9,20,0.4)] transition-transform hover:scale-[1.03] hover:bg-[#ff1f2d] active:scale-95 sm:px-6 sm:py-3 sm:text-sm cursor-pointer"
+                                aria-label={`Play ${itemTitle}`}
+                              >
+                                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                                <span>Watch Now</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  router.push(infoHref);
+                                }}
+                                className="nf-focus inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-white/15 active:scale-95 sm:px-5 sm:py-3 sm:text-sm cursor-pointer"
+                                aria-label={`More details about ${itemTitle}`}
+                              >
+                                <Info className="h-4 w-4" aria-hidden="true" />
+                                <span>Details</span>
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
+                      </>
+                    )}
                   </article>
                 </div>
               );
@@ -476,7 +468,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             <button
               type="button"
               onClick={goToPrev}
-              className="nf-focus pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white shadow-2xl backdrop-blur-md transition-all hover:scale-105 hover:border-white/30 hover:bg-[#e50914] active:scale-95 md:h-12 md:w-12 cursor-pointer"
+              className="nf-focus pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white shadow-xl backdrop-blur-sm transition-transform hover:scale-105 hover:border-white/30 hover:bg-[#e50914] active:scale-95 md:h-12 md:w-12 cursor-pointer"
               aria-label="Previous slide"
             >
               <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -484,7 +476,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             <button
               type="button"
               onClick={goToNext}
-              className="nf-focus pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white shadow-2xl backdrop-blur-md transition-all hover:scale-105 hover:border-white/30 hover:bg-[#e50914] active:scale-95 md:h-12 md:w-12 cursor-pointer"
+              className="nf-focus pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white shadow-xl backdrop-blur-sm transition-transform hover:scale-105 hover:border-white/30 hover:bg-[#e50914] active:scale-95 md:h-12 md:w-12 cursor-pointer"
               aria-label="Next slide"
             >
               <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -493,7 +485,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
         )}
       </div>
 
-      {/* Clean indicator pills below the carousel */}
+      {/* Indicator pills */}
       {items.length > 1 && (
         <div className="relative z-20 mt-4 flex items-center justify-center gap-1.5" role="tablist" aria-label="Slide indicators">
           {items.map((_, i) => (
@@ -502,8 +494,8 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               type="button"
               onClick={() => goToSlide(i)}
               className={cn(
-                'h-1.5 rounded-full transition-all duration-300 cursor-pointer',
-                i === activeItemIndex ? 'w-7 bg-[#e50914] shadow-[0_0_10px_rgba(229,9,20,0.8)]' : 'w-2 bg-white/25 hover:bg-white/50'
+                'h-1.5 rounded-full transition-[width,background-color] duration-300 cursor-pointer',
+                i === activeItemIndex ? 'w-7 bg-[#e50914]' : 'w-2 bg-white/25 hover:bg-white/50'
               )}
               aria-label={`Go to slide ${i + 1}`}
               aria-selected={i === activeItemIndex}
