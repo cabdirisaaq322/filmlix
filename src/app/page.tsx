@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { HeroCarousel, HeroCarouselSkeleton } from '@/components/HeroCarousel';
+import { HeroCarouselSkeleton } from '@/components/HeroCarousel';
 import { MediaRow } from '@/components/MediaRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatching';
 import { Top10Rankings } from '@/components/Top10Rankings';
@@ -19,8 +19,10 @@ import {
   MOVIE_GENRES,
   TV_GENRES,
   toMediaItems,
+  getBackdropUrl,
+  getPosterUrl,
 } from '@/lib/tmdb';
-import { Compass, AlertTriangle } from 'lucide-react';
+import { Compass, AlertTriangle, Film, Tv, Star, Play, Info } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'FilmFlix - Watch Movies & TV Series Free Online',
@@ -37,20 +39,81 @@ async function settled<T>(promise: Promise<T>): Promise<T | null> {
 
 async function FeaturedContent() {
   const trending = await settled(getTrendingAll());
-  const heroItems = (trending || []).slice(0, 8).map((item) => ({
-    id: item.id,
-    title: 'title' in item ? item.title : item.name,
-    name: 'name' in item ? item.name : undefined,
-    overview: item.overview,
-    backdrop_path: item.backdrop_path,
-    poster_path: item.poster_path,
-    vote_average: item.vote_average,
-    release_date: 'release_date' in item ? item.release_date : undefined,
-    first_air_date: 'first_air_date' in item ? item.first_air_date : undefined,
-    media_type: (item.media_type === 'tv' ? 'tv' : 'movie') as 'movie' | 'tv',
-    genre_ids: item.genre_ids || [],
-  }));
-  return heroItems.length > 0 ? <HeroCarousel items={heroItems} /> : null;
+  const item = trending?.[0];
+  if (!item) return null;
+  const title = 'title' in item ? item.title : item.name;
+  const name = 'name' in item ? item.name : undefined;
+  const overview = item.overview;
+  const backdrop = item.backdrop_path ? getBackdropUrl(item.backdrop_path, 'w1280') : '';
+  const poster = item.poster_path ? getPosterUrl(item.poster_path, 'w500') : '';
+  const vote = item.vote_average || 0;
+  const year = ('release_date' in item ? item.release_date : item.first_air_date)?.slice(0, 4);
+  const isSeries = item.media_type === 'tv';
+  const watchHref = `/watch/${isSeries ? 'tv' : 'movie'}/${item.id}?mode=watch`;
+  const infoHref = `/watch/${isSeries ? 'tv' : 'movie'}/${item.id}?mode=info`;
+
+  return (
+    <>
+      {/* Single featured hero picture */}
+      <section className="relative w-full overflow-hidden rounded-3xl bg-[#0b0c0f] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+        <div className="relative h-[560px] w-full rounded-3xl overflow-hidden bg-gradient-to-b from-[#0b0c0f] to-transparent">
+          {backdrop && (
+            <img src={backdrop} alt={title} className="absolute inset-0 w-full h-full object-cover opacity-55" />
+          )}
+          {poster && (
+            <img src={poster} alt={title} className="absolute left-8 bottom-8 w-[210px] h-[315px] object-cover rounded-xl border border-white/20 shadow-lg" />
+          )}
+          <div className="relative z-10 pt-14 sm:pt-24 px-6 sm:px-10 pb-12 pl-44 sm:pl-64">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#e50914]" /> Featured
+            </span>
+            <span className="ml-3 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-200 backdrop-blur-sm">
+              {isSeries ? <Tv className="h-3 w-3" /> : <Film className="h-3 w-3" />}
+              {isSeries ? 'Series' : 'Movie'}
+            </span>
+            <h1 className="mt-5 text-4xl font-black tracking-tight text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)] sm:text-6xl lg:text-[72px] line-clamp-2 leading-[1.05]">
+              {title}
+            </h1>
+            {year && vote > 0 && (
+              <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-slate-200 sm:text-sm">
+                <span>{year}</span>
+                <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/25 bg-amber-500/20 px-2 py-0.5 text-amber-300">
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  {vote.toFixed(1)}
+                </span>
+                <span className="rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90">
+                  HD
+                </span>
+              </div>
+            )}
+            {overview && (
+              <p className="mt-6 max-w-xl line-clamp-3 text-slate-300/90 leading-relaxed sm:text-lg">{overview}</p>
+            )}
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <Link
+                href={watchHref}
+                className="nf-focus inline-flex items-center justify-center gap-2 rounded-full bg-[#e50914] px-6 py-3 text-sm font-bold text-white shadow-[0_6px_20px_rgba(229,9,20,0.4)] transition-transform hover:scale-[1.03] hover:bg-[#ff1f2d] active:scale-95 cursor-pointer"
+              >
+                <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+                <span>Watch Now</span>
+              </Link>
+              <Link
+                href={infoHref}
+                className="nf-focus inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black/60 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-white/15 active:scale-95 cursor-pointer"
+              >
+                <Info className="h-5 w-5" aria-hidden="true" />
+                <span>Details</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Slide movies */}
+      <MediaRow title="Trending Now" items={toMediaItems(trending.slice(1, 10), 'movie')} href="/trending" />
+    </>
+  );
 }
 
 async function TopRankingsContent() {
