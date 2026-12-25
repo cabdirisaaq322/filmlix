@@ -3,17 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Trash2, Trophy, Film, Send, Menu, X, Heart } from 'lucide-react';
+import { Search, Trash2, Trophy, Film, Send, Menu, X, Heart, Home } from 'lucide-react';
 import { clearContinueWatching } from '@/lib/history';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Home' },
-  { href: '/movies', label: 'Movies' },
-  { href: '/tv', label: 'TV Shows' },
-  { href: 'https://narutobox.site/', label: 'Anime' },
-  { href: '/trending', label: 'New & Popular' },
-  { href: '/favorites', label: 'My List' },
+  { href: '/', label: 'Home', external: false },
+  { href: '/movies', label: 'Movies', external: false },
+  { href: '/tv', label: 'Shows', external: false },
+  { href: 'https://narutobox.site/', label: 'Anime', external: true },
+  { href: '/favorites', label: 'My List', external: false },
 ] as const;
 
 const MOBILE_MEDIA_ITEMS = [
@@ -79,84 +78,112 @@ export function Navbar() {
     <>
       <header
         data-scrolled={scrolled}
-        className={cn(
-          'nf-header fixed inset-x-0 top-0 z-50 h-[96px] transition-all duration-300 md:h-[70px]',
-          scrolled
-            ? 'border-b border-white/[0.07] bg-[#06060a]/88 shadow-[0_8px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl'
-            : 'bg-gradient-to-b from-[#06060a]/95 via-[#06060a]/55 to-transparent'
-        )}
+        className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-4 sm:px-6 lg:px-12 py-3.5 lg:py-5"
         aria-label="Main navigation"
       >
-        <div className="nf-row-pad flex h-[56px] items-center justify-between gap-3 md:h-[70px] md:gap-6">
-          {/* Left Brand + Nav links */}
-          <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6 lg:gap-8">
+        <div className="flex items-center justify-between gap-4">
+          {/* Left Brand */}
+          <div className="flex items-center pointer-events-auto">
             <Link
               href="/"
               aria-label="FilmFlix home"
-              className="nf-focus group relative shrink-0 select-none whitespace-nowrap text-[19px] font-black uppercase tracking-[-0.04em] text-white transition-transform duration-200 hover:scale-[1.02] sm:text-[21px] md:text-[23px]"
+              className="nf-focus group relative shrink-0 select-none whitespace-nowrap text-[20px] font-black uppercase tracking-[-0.04em] text-white transition-transform duration-300 hover:scale-105 sm:text-[23px] lg:text-[26px]"
             >
-              <span className="text-white">Film</span>
-              <span className="text-[#e50914]">Flix</span>
+              <span className="text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">Film</span>
+              <span className="text-[#e50914] drop-shadow-[0_2px_12px_rgba(229,9,20,0.45)]">Flix</span>
             </Link>
+          </div>
 
+          {/* Desktop Floating Glass Pill Nav (matches cinejoy.pk) */}
+          <div className="hidden lg:flex items-center gap-3 pointer-events-auto">
             <nav
-              className="no-scrollbar hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex"
+              role="tablist"
+              className="glass-header flex items-center rounded-full p-1.5 gap-1"
               aria-label="Primary"
             >
-              {NAV_ITEMS.map(({ href, label }, index) => {
-                const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+              {NAV_ITEMS.map(({ href, label, external }) => {
+                const active = !external && (href === '/' ? pathname === '/' : pathname.startsWith(href));
+                const classes = cn(
+                  'nf-focus relative flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200',
+                  active
+                    ? 'bg-white text-black font-semibold shadow-[0_4px_18px_rgba(255,255,255,0.25)]'
+                    : 'text-white/65 hover:text-white hover:bg-white/[0.06]'
+                );
+                if (external) {
+                  return (
+                    <a
+                      key={href}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={classes}
+                    >
+                      <span>{label}</span>
+                    </a>
+                  );
+                }
                 return (
                   <Link
                     key={href}
                     href={href}
+                    role="tab"
+                    aria-selected={active}
                     aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'nf-focus relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200',
-                      index >= 4 && 'hidden lg:inline-block',
-                      active
-                        ? 'bg-white/[0.11] font-semibold text-white'
-                        : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
-                    )}
+                    className={classes}
                   >
-                    {label}
+                    {href === '/' && <Home className="h-4 w-4" aria-hidden="true" />}
+                    <span>{label}</span>
                   </Link>
                 );
               })}
+
+              <span className="mx-1 h-5 w-px bg-white/15" aria-hidden="true" />
+
+              <Link
+                href="/search"
+                aria-label="Search movies and series"
+                className="nf-focus flex h-9 w-9 items-center justify-center rounded-full text-white/65 transition-colors hover:bg-white/[0.08] hover:text-white"
+              >
+                <Search className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              </Link>
+
+              <button
+                type="button"
+                onClick={toggleMenu}
+                aria-expanded={menuOpen}
+                aria-controls="nf-menu"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                className="nf-focus flex h-9 w-9 items-center justify-center rounded-full text-white/65 transition-colors hover:bg-white/[0.08] hover:text-white cursor-pointer"
+              >
+                {menuOpen ? <X className="h-[18px] w-[18px]" strokeWidth={2.2} /> : <Menu className="h-[18px] w-[18px]" strokeWidth={2.2} />}
+              </button>
             </nav>
           </div>
 
-          {/* Right cluster: Search pill + menu */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          {/* Mobile / Tablet right pill controls */}
+          <div className="flex lg:hidden items-center gap-2 pointer-events-auto">
             <Link
               href="/search"
               aria-label="Search movies and series"
-              className="nf-focus group flex h-9 items-center justify-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 text-slate-300 backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white lg:px-4"
+              className="nf-focus glass-header flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:text-white"
             >
-              <Search className="h-4 w-4 transition-transform group-hover:scale-105" strokeWidth={2.2} />
-              <span className="hidden text-[12.5px] font-medium text-slate-400 transition-colors group-hover:text-white lg:inline">
-                Search
-              </span>
+              <Search className="h-4 w-4" strokeWidth={2.2} />
             </Link>
-
             <button
               type="button"
               onClick={toggleMenu}
               aria-expanded={menuOpen}
               aria-controls="nf-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-slate-200 backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
+              className="nf-focus glass-header flex h-9 w-9 items-center justify-center rounded-full text-white/80 hover:text-white cursor-pointer"
             >
-              {menuOpen ? (
-                <X className="h-4 w-4" strokeWidth={2.2} />
-              ) : (
-                <Menu className="h-4 w-4" strokeWidth={2.2} />
-              )}
+              {menuOpen ? <X className="h-4 w-4" strokeWidth={2.2} /> : <Menu className="h-4 w-4" strokeWidth={2.2} />}
             </button>
           </div>
         </div>
 
         <nav
-          className="grid h-10 grid-cols-4 items-center border-t border-white/[0.06] px-2 md:hidden"
+          className="mt-2.5 grid h-10 grid-cols-4 items-center rounded-full glass-header px-2 pointer-events-auto lg:hidden"
           aria-label="Media categories"
         >
           {MOBILE_MEDIA_ITEMS.map(({ href, label }) => {
@@ -167,17 +194,11 @@ export function Navbar() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'nf-focus relative flex h-full items-center justify-center whitespace-nowrap text-[12px] font-semibold transition-colors',
-                  active ? 'text-white' : 'text-slate-300/85 hover:text-white'
+                  'nf-focus relative flex h-7 items-center justify-center rounded-full whitespace-nowrap text-[12px] font-semibold transition-all',
+                  active ? 'bg-white text-black' : 'text-white/70 hover:text-white'
                 )}
               >
                 {label}
-                {active && (
-                  <span
-                    className="absolute bottom-1 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-full bg-[#e50914]"
-                    aria-hidden="true"
-                  />
-                )}
               </Link>
             );
           })}

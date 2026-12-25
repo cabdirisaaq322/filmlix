@@ -56,18 +56,15 @@ export function MediaRow({
   }, []);
 
   const header = (
-    <div className="nf-row-pad mb-4 flex items-center justify-between gap-3 md:mb-5">
-      <div className="flex items-center gap-2.5">
-        <span className="h-5 w-1 rounded-full bg-[#e50914]" aria-hidden="true" />
-        <h2 className="text-[17px] font-bold tracking-tight text-white md:text-[20px]">
-          {title}
-        </h2>
-      </div>
+    <div className="px-6 lg:px-16 mb-3 flex items-center justify-between gap-3">
+      <h2 className="text-xl font-semibold tracking-tight text-white/90">
+        {title}
+      </h2>
 
       {href && (
         <Link
           href={href}
-          className="nf-focus group inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-300 transition-all duration-200 hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+          className="nf-focus group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white/70 transition-all duration-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
         >
           <span>View All</span>
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -118,16 +115,20 @@ export function MediaRow({
           <ChevronLeft className="h-7 w-7" aria-hidden="true" />
         </button>
 
-        {/* Horizontal scroll container */}
+        {/* Horizontal scroll container with Cinejoy edge fade */}
         <div
           ref={scrollerRef}
           onScroll={updateScrollState}
-          className="no-scrollbar nf-row-pad flex gap-3.5 overflow-x-auto scroll-smooth pb-3"
+          className="no-scrollbar flex gap-4 overflow-x-auto overflow-y-clip scroll-smooth pb-8 pt-3 px-6 lg:px-16 items-start isolate"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)',
+          }}
         >
           {items.map((item, index) => (
             <div
               key={`${item.media_type}-${item.id}`}
-              className="w-[38vw] min-w-[130px] max-w-[220px] shrink-0 sm:w-[26vw] md:w-[19vw] lg:w-[15.5vw] xl:w-[14vw]"
+              className="flex-none w-[140px] lg:w-[200px]"
             >
               <MediaCard {...item} rank={showRank ? (rankOffset ?? 0) + index + 1 : undefined} />
             </div>

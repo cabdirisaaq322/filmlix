@@ -52,14 +52,13 @@ export function MediaCard({
   };
 
   return (
-    <div className={cn('group/card relative flex flex-col', className)}>
+    <div className={cn('group/card relative flex flex-col transition-transform duration-500 ease-out hover:scale-105 hover:z-50 origin-center', className)}>
       <Link
         href={href}
         className={cn(
-          'nf-focus relative block aspect-[2/3] w-full overflow-hidden rounded-xl bg-white/[0.02]',
-          'border border-white/[0.08] transition-all duration-300 ease-out',
-          'group-hover/card:-translate-y-1.5 group-hover/card:border-white/25 group-hover/card:shadow-xl',
-          'cursor-pointer will-change-transform'
+          'nf-focus relative block aspect-[2/3] w-full overflow-hidden rounded-xl bg-white/5',
+          'shadow-xl shadow-black/40 transition-all duration-300',
+          'cursor-pointer'
         )}
         aria-label={`Watch ${displayTitle}${year ? ` (${year})` : ''}`}
       >
@@ -70,7 +69,7 @@ export function MediaCard({
             onError={(e) => {
               e.currentTarget.style.display = 'none';
             }}
-            className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover/card:scale-[1.05]"
+            className="h-full w-full object-cover object-top transition-all duration-300 lg:group-hover/card:brightness-50"
             loading="lazy"
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 16vw"
           />

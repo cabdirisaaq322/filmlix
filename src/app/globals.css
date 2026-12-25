@@ -6,11 +6,11 @@
    ========================================================================== */
 
 :root {
-  --nf-bg: #06060a;
-  --nf-bg-elevated: #0d0e15;
-  --nf-bg-subtle: #13141e;
-  --nf-surface: #151622;
-  --nf-surface-hover: #1e2030;
+  --nf-bg: #050505;
+  --nf-bg-elevated: #0d0d10;
+  --nf-bg-subtle: #141418;
+  --nf-surface: #16161b;
+  --nf-surface-hover: #202028;
   --nf-red: #e50914;
   --nf-red-hover: #ff1f2d;
   --nf-red-glow: rgba(229, 9, 20, 0.35);
@@ -19,20 +19,20 @@
   --nf-text: #f8fafc;
   --nf-text-dim: rgba(248, 250, 252, 0.72);
   --nf-text-muted: #94a3b8;
-  --nf-border: rgba(255, 255, 255, 0.08);
-  --nf-border-focus: rgba(229, 9, 20, 0.6);
-  --nf-radius: 14px;
-  --nf-header-h: 70px;
-  --nf-header-h-mobile: 96px;
+  --nf-border: rgba(255, 255, 255, 0.1);
+  --nf-border-focus: rgba(255, 255, 255, 0.5);
+  --nf-radius: 12px;
+  --nf-header-h: 76px;
+  --nf-header-h-mobile: 88px;
 
-  --background: #06060a;
+  --background: #050505;
   --foreground: #f8fafc;
   --accent-red: #e50914;
-  --card-bg: #0d0e15;
-  --fx-bg: #06060a;
-  --fx-bg-raised: #0b0c12;
-  --fx-surface: #11121c;
-  --fx-surface-2: #191b29;
+  --card-bg: #0d0d10;
+  --fx-bg: #050505;
+  --fx-bg-raised: #0b0b0e;
+  --fx-surface: #131318;
+  --fx-surface-2: #1c1c24;
 }
 
 @theme inline {
@@ -149,9 +149,9 @@ html, body {
 }
 
 body {
-  background: #06060a;
+  background: #050505;
   color: #f8fafc;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
@@ -159,6 +159,14 @@ body {
   text-rendering: optimizeLegibility;
   margin: 0;
   position: relative;
+}
+
+.glass-header {
+  background: rgba(20, 20, 26, 0.65);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Subtle ambient theater background light */
@@ -170,7 +178,7 @@ body::before {
   transform: translateX(-50%);
   width: 90vw;
   height: 55vh;
-  background: radial-gradient(ellipse at top, rgba(229, 9, 20, 0.07) 0%, rgba(18, 20, 38, 0.06) 45%, transparent 72%);
+  background: radial-gradient(ellipse at top, rgba(255, 255, 255, 0.025) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }

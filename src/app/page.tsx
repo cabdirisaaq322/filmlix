@@ -5,6 +5,16 @@ import { HeroCarouselSkeleton } from '@/components/HeroCarousel';
 import { MediaRow } from '@/components/MediaRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatching';
 import { Top10Rankings } from '@/components/Top10Rankings';
+import { CarouselRow } from '@/components/CarouselRow';
+import { SnowParticles } from '@/components/SnowParticles';
+import { ScrollToTop } from '@/components/ScrollToTop';
+import { StringLightBorder } from '@/components/StringLightBorder';
+import { AmbientGlow } from '@/components/AmbientGlow';
+import {
+  MOCK_MOVIES,
+  MOCK_TV_SHOWS,
+  PROVIDERS,
+} from '@/lib/mock';
 import {
   isTMDBConfigured,
   getTrendingAll,
@@ -37,12 +47,23 @@ async function settled<T>(promise: Promise<T>): Promise<T | null> {
   try { return await promise; } catch { return null; }
 }
 
+function providerSwitcher() {
+  return (
+    <select className="nf-focus appearance-none rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.1] hover:text-white cursor-pointer">
+      {PROVIDERS.map((p: { id: string; name: string }) => (
+        <option key={p.id} value={p.id} className="bg-[#0b0c14] text-white">
+          {p.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 async function FeaturedContent() {
   const trending = await settled(getTrendingAll());
   const item = trending?.[0];
   if (!item) return null;
   const title = 'title' in item ? item.title : item.name;
-  const name = 'name' in item ? item.name : undefined;
   const overview = item.overview;
   const backdrop = item.backdrop_path ? getBackdropUrl(item.backdrop_path, 'w1280') : '';
   const poster = item.poster_path ? getPosterUrl(item.poster_path, 'w500') : '';
@@ -54,7 +75,6 @@ async function FeaturedContent() {
 
   return (
     <>
-      {/* Single featured hero picture */}
       <section className="relative w-full overflow-hidden rounded-3xl bg-[#0b0c0f] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
         <div className="relative h-[560px] w-full rounded-3xl overflow-hidden bg-gradient-to-b from-[#0b0c0f] to-transparent">
           {backdrop && (
@@ -189,17 +209,27 @@ export default function HomePage() {
   const genreSlugs = Array.from(new Set([...MOVIE_GENRES, ...TV_GENRES].map((g) => g.slug)));
 
   return (
-    <div className="pb-20">
+    <div className="bg-[#050505] pb-20 relative overflow-hidden">
+      {/* Snow particles (full page) */}
+      <SnowParticles count={45} />
+
+      {/* String-light border accent below nav */}
+      <div className="absolute top-[68px] left-0 right-0 z-10 pointer-events-none">
+        <StringLightBorder position="top" color="rgba(255, 255, 255, 0.25)" />
+      </div>
+
       <h1 className="sr-only">FilmFlix - Watch Movies &amp; TV Series Free Online in HD</h1>
       {!configured && <HomeSetupNotice />}
 
       {configured && (
-        <Suspense fallback={<HeroCarouselSkeleton />}>
-          <FeaturedContent />
-        </Suspense>
+        <div className="-mt-[54px] md:-mt-[68px]">
+          <Suspense fallback={<HeroCarouselSkeleton />}>
+            <FeaturedContent />
+          </Suspense>
+        </div>
       )}
 
-      <div className="relative z-10 mt-4 space-y-6 md:mt-6 md:space-y-8">
+      <div className="relative z-10 mt-4 space-y-8 lg:space-y-12">
         <ContinueWatchingRow />
 
         {configured && (
@@ -208,14 +238,121 @@ export default function HomePage() {
           </Suspense>
         )}
 
-        {configured && <Suspense fallback={<MediaRow title="Trending Now" isLoading />}><TrendingContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Popular Movies" isLoading />}><PopularMoviesContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Popular Series" isLoading />}><PopularTVContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Top Rated Movies" isLoading />}><TopMoviesContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Top Rated Series" isLoading />}><TopTVContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Now in Theaters" isLoading />}><NowPlayingContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Coming Soon" isLoading />}><UpcomingContent /></Suspense>}
-        {configured && <Suspense fallback={<MediaRow title="Airing Today" isLoading />}><AiringTodayContent /></Suspense>}
+        {/* New carousels with ambient glows */}
+        <div className="relative">
+          <AmbientGlow color="rgba(160, 40, 30, 0.2)" className="top-0 left-1/2 -translate-x-1/2 w-[60%] h-[400px]" />
+          <CarouselRow
+            title="Trending Movies"
+            items={MOCK_MOVIES.map((item) => ({
+  id: item.id,
+  title: item.title,
+  name: item.name,
+  poster_path: item.poster_path,
+  vote_average: item.vote_average,
+  release_date: item.release_date,
+  first_air_date: item.first_air_date,
+  media_type: item.media_type,
+}))}
+            href="/movies"
+          />
+        </div>
+
+        <div className="relative">
+          <AmbientGlow color="rgba(30, 60, 120, 0.15)" className="top-0 right-1/2 -translate-x-1/2 w-[60%] h-[400px]" />
+          <CarouselRow
+            title="Trending Series"
+            items={MOCK_TV_SHOWS.map((item) => ({
+  id: item.id,
+  title: item.title,
+  name: item.name,
+  poster_path: item.poster_path,
+  vote_average: item.vote_average,
+  release_date: item.release_date,
+  first_air_date: item.first_air_date,
+  media_type: item.media_type,
+}))}
+            href="/tv"
+          />
+        </div>
+
+        <div className="relative">
+          <CarouselRow
+            title="Movies on Netflix"
+            headerRight={providerSwitcher()}
+            items={MOCK_MOVIES.map((item) => ({
+  id: item.id,
+  title: item.title,
+  name: item.name,
+  poster_path: item.poster_path,
+  vote_average: item.vote_average,
+  release_date: item.release_date,
+  first_air_date: item.first_air_date,
+  media_type: item.media_type,
+}))}
+            href="/movies"
+          />
+        </div>
+
+        <div className="relative">
+          <CarouselRow
+            title="TV Series on Netflix"
+            headerRight={providerSwitcher()}
+            items={MOCK_TV_SHOWS.map((item) => ({
+  id: item.id,
+  title: item.title,
+  name: item.name,
+  poster_path: item.poster_path,
+  vote_average: item.vote_average,
+  release_date: item.release_date,
+  first_air_date: item.first_air_date,
+  media_type: item.media_type,
+}))}
+            href="/tv"
+          />
+        </div>
+
+        <div className="relative mb-20">
+          <AmbientGlow color="rgba(160, 40, 30, 0.3)" className="top-0 left-0 w-full h-[400px]" />
+          <CarouselRow
+            title="Award Winning Movies"
+            items={MOCK_MOVIES.map((item) => ({
+  id: item.id,
+  title: item.title,
+  name: item.name,
+  poster_path: item.poster_path,
+  vote_average: item.vote_average,
+  release_date: item.release_date,
+  first_air_date: item.first_air_date,
+  media_type: item.media_type,
+}))}
+            href="/top-rated?tab=movie"
+          />
+        </div>
+
+        {configured && (
+          <Suspense fallback={<MediaRow title="Trending Now" isLoading />}><TrendingContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Popular Movies" isLoading />}><PopularMoviesContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Popular Series" isLoading />}><PopularTVContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Top Rated Movies" isLoading />}><TopMoviesContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Top Rated Series" isLoading />}><TopTVContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Now in Theaters" isLoading />}><NowPlayingContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Coming Soon" isLoading />}><UpcomingContent /></Suspense>
+        )}
+        {configured && (
+          <Suspense fallback={<MediaRow title="Airing Today" isLoading />}><AiringTodayContent /></Suspense>
+        )}
 
         {/* Explore Genres Section */}
         <section className="nf-row-pad mb-12" aria-label="Browse by genre">
@@ -246,6 +383,8 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+
+      <ScrollToTop />
     </div>
   );
 }
