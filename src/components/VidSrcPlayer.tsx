@@ -48,32 +48,8 @@ const BLOCKLISTED_MOVIE_IDS = new Set([64689, 5038]);
 
 const SERVERS: StreamServer[] = [
   {
-    id: 'cinezo',
-    name: 'Server 1',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
-        : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
-  },
-  {
-    id: 'cinesrc',
-    name: 'Server 2',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
-        : `https://cinesrc.st/embed/movie/${tmdbId}`,
-  },
-  {
-    id: 'nxsha',
-    name: 'Server 3',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
-        : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
-  },
-  {
     id: 'vidrift',
-    name: 'Server 4',
+    name: 'Server 1',
     build: ({ type, tmdbId, season, episode, title }) => {
       const params = new URLSearchParams();
       if (title) params.set('title', title);
@@ -85,7 +61,7 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'bingeapi',
-    name: 'Server 5',
+    name: 'Server 2',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://bingeapi.st/embed/tv/${tmdbId}/${season}/${episode}`
@@ -93,11 +69,35 @@ const SERVERS: StreamServer[] = [
   },
   {
     id: 'vidora',
-    name: 'Server 6',
+    name: 'Server 3',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://vidora.ac/tv/${tmdbId}/${season}/${episode}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`
         : `https://vidora.ac/movie/${tmdbId}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`,
+  },
+  {
+    id: 'cinezo',
+    name: 'Server 4',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
+        : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
+  },
+  {
+    id: 'cinesrc',
+    name: 'Server 5',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://cinesrc.st/embed/tv/${tmdbId}?s=${season}&e=${episode}`
+        : `https://cinesrc.st/embed/movie/${tmdbId}`,
+  },
+  {
+    id: 'nxsha',
+    name: 'Server 6',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://nxsha.space/embed/tv/${tmdbId}/${season}/${episode}?server=Citadel`
+        : `https://nxsha.space/embed/movie/${tmdbId}?server=Citadel`,
   },
 ];
 
@@ -123,7 +123,7 @@ export function VidSrcPlayer({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [selectedServerId, setSelectedServerId] = useState('cinezo');
+  const [selectedServerId, setSelectedServerId] = useState('vidrift');
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isPlaying = playingProp;
@@ -379,7 +379,7 @@ export function VidSrcPlayer({
                 <p className="text-sm text-slate-200">{error}</p>
                 <button
                   onClick={() =>
-                    handleSelectServer(selectedServerId === 'vidrift' ? 'cinezo' : 'vidrift')
+                    handleSelectServer(selectedServerId === 'vidrift' ? 'vidora' : 'vidrift')
                   }
                   className="nf-focus inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-black hover:bg-white/[0.1] transition-colors cursor-pointer"
                 >
