@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
-import { Play, Plus, Check, Info, ChevronLeft, ChevronRight, Star, Calendar, Film, Tv } from 'lucide-react';
+import { Play, Plus, Info, ChevronLeft, ChevronRight, Star, Clapperboard, Film, Tv } from 'lucide-react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { getBackdropUrl, getPosterUrl, MOVIE_GENRES, TV_GENRES } from '@/lib/tmdb';
-import { isFavorite, toggleFavorite } from '@/lib/favorites';
+import { getBackdropUrl } from '@/lib/tmdb';
 
 interface HeroItem {
   id: number;
@@ -25,22 +25,31 @@ interface HeroCarouselProps {
   items: HeroItem[];
 }
 
-const GENRE_NAME_MAP = new Map<number, string>(
-  [...MOVIE_GENRES, ...TV_GENRES].map((g) => [g.id, g.name])
-);
+const NAV_ITEMS = [
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/movies', label: 'Movies', icon: 'film' },
+  { href: '/tv', label: 'Shows', icon: 'tv' },
+  { href: '/favorites', label: 'My List', icon: 'heart' },
+] as const;
 
 export function HeroCarousel({ items }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [isFav, setIsFav] = useState(false);
   const router = useRouter();
 
   const currentItem = items[activeIndex];
 
-  useEffect(() => {
-    if (!currentItem) return;
-    setIsFav(isFavorite(currentItem.media_type, currentItem.id));
-  }, [currentItem]);
+  if (!items.length || !currentItem) return null;
+
+  const itemTitle = currentItem.title || currentItem.name || 'Featured Title';
+  const itemYear =
+    currentItem.release_date?.slice(0, 4) || currentItem.first_air_date?.slice(0, 4) || '';
+  const isSeries = currentItem.media_type === 'tv';
+  const backdropUrl = currentItem.backdrop_path
+    ? getBackdropUrl(currentItem.backdrop_path, 'original')
+    : '';
+  const watchHref = `/watch/${currentItem.media_type}/${currentItem.id}?mode=watch`;
+  const infoHref = `/watch/${currentItem.media_type}/${currentItem.id}?mode=info`;
 
   const goToNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % items.length);
@@ -56,38 +65,10 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
     return () => clearInterval(timer);
   }, [paused, items.length, goToNext]);
 
-  if (!items.length || !currentItem) return null;
-
-  const itemTitle = currentItem.title || currentItem.name || 'Featured Title';
-  const itemYear = currentItem.release_date?.slice(0, 4) || currentItem.first_air_date?.slice(0, 4) || '';
-  const isSeries = currentItem.media_type === 'tv';
-  const primaryGenre =
-    currentItem.genre_ids?.map((id) => GENRE_NAME_MAP.get(id)).find(Boolean) ||
-    (isSeries ? 'Series' : 'Movie');
-
-  const backdropUrl = currentItem.backdrop_path
-    ? getBackdropUrl(currentItem.backdrop_path, 'w1280')
-    : getPosterUrl(currentItem.poster_path, 'w780');
-  const mobileUrl = getPosterUrl(currentItem.poster_path, 'w780') || backdropUrl;
-  const watchHref = `/watch/${currentItem.media_type}/${currentItem.id}?mode=watch`;
-  const infoHref = `/watch/${currentItem.media_type}/${currentItem.id}?mode=info`;
-
-  const handleToggleFav = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsFav(
-      toggleFavorite({
-        type: currentItem.media_type,
-        id: currentItem.id,
-        title: itemTitle,
-        poster_path: currentItem.poster_path,
-      })
-    );
-  };
-
   return (
     <section
-      className="relative z-0 h-[85vh] min-h-[540px] max-h-[840px] w-full select-none group"
-      aria-label="Featured Billboard"
+      className="relative z-0 h-screen min-h-[720px] w-full overflow-hidden bg-[#14100a] select-none group"
+      aria-label="Featured billboard"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onKeyDown={(e) => {
@@ -96,134 +77,144 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       }}
       tabIndex={0}
     >
-      {/* Full-bleed Backdrop bleeding 20vh below with smooth CSS mask fade (matches cinejoy.pk) */}
+      {/* Full-bleed widescreen backdrop (16:9) */}
+      <picture className="absolute inset-0 block h-full w-full">
+        {backdropUrl && <source media="(min-width: 640px)" srcSet={backdropUrl} />}
+        <img
+          key={currentItem.id}
+          src={backdropUrl || 'https://placehold.co/1920x1080/2a1e16/ffffff?text=Featured'}
+          alt={itemTitle}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          className="h-full w-full object-cover object-center transition-opacity duration-700"
+        />
+      </picture>
+
+      {/* Dark bottom vignette + amber top glow */}
       <div
-        className="pointer-events-none absolute top-0 left-0 right-0 z-0 overflow-hidden"
-        style={{
-          height: 'calc(100% + 20vh)',
-          maskImage: 'linear-gradient(to bottom, black 40%, transparent 98%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 40%, transparent 98%)',
-        }}
-      >
-        <picture className="block h-full w-full">
-          {backdropUrl && <source media="(min-width: 640px)" srcSet={backdropUrl} />}
-          <img
-            key={currentItem.id}
-            src={mobileUrl}
-            alt={itemTitle}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="h-full w-full object-cover object-top"
-          />
-        </picture>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/15 to-transparent" />
-      </div>
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#14100a]/40 to-[#14100a]/95"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[30vh] bg-gradient-to-b from-[#5a3a1a]/20 to-transparent"
+      />
 
-      {/* Editorial Content Stack — centered on mobile, bottom-left on desktop */}
-      <div className="absolute inset-0 z-20 flex items-end pb-20 px-6 lg:pb-24 lg:pl-16">
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 text-center lg:mx-0 lg:items-start lg:gap-5 lg:text-left">
-          {/* Title */}
-          <h2 className="line-clamp-2 text-3xl font-black tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:text-5xl lg:text-6xl lg:leading-[1.05]">
-            {itemTitle}
-          </h2>
-
-          {/* Meta line: ★ Rating • 📅 Year • Genre */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 text-sm font-medium text-white drop-shadow-md lg:justify-start lg:gap-3 lg:text-base">
-            {currentItem.vote_average > 0 && (
-              <>
-                <div className="flex items-center gap-1.5">
-                  <Star className="h-4 w-4 fill-white text-white lg:h-[18px] lg:w-[18px]" aria-hidden="true" />
-                  <span className="font-semibold text-white">{currentItem.vote_average.toFixed(1)}</span>
-                </div>
-                <span className="select-none text-[8px] text-white/50 lg:text-[10px]" aria-hidden="true">•</span>
-              </>
-            )}
-
-            {itemYear && (
-              <>
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-white lg:h-4 lg:w-4" aria-hidden="true" />
-                  <span className="text-white">{itemYear}</span>
-                </div>
-                <span className="select-none text-[8px] text-white/50 lg:text-[10px]" aria-hidden="true">•</span>
-              </>
-            )}
-
-            <div className="flex items-center gap-1.5">
-              {isSeries ? (
-                <Tv className="h-3.5 w-3.5 text-white lg:h-4 lg:w-4" aria-hidden="true" />
-              ) : (
-                <Film className="h-3.5 w-3.5 text-white lg:h-4 lg:w-4" aria-hidden="true" />
-              )}
-              <span className="text-white">{primaryGenre}</span>
-            </div>
-          </div>
-
-          {/* "#X on FilmFlix today" Insight Badge (matches cinejoy.pk) */}
-          <div className="-mt-1 flex items-center gap-2.5 lg:-mt-1.5">
-            <span
-              aria-hidden="true"
-              className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[5px] bg-white text-[11px] font-black text-black shadow lg:h-6 lg:w-6"
-            >
-              F
+      {/* Top floating glassmorphic pill navigation bar */}
+      <div className="absolute top-0 left-0 right-0 z-20 px-6 sm:px-10 py-3.5 lg:py-5">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          {/* Top-left clapperboard icon + brand */}
+          <div className="flex items-center gap-2">
+            <Clapperboard className="h-5 w-5 text-amber-400 drop-shadow-[0_0_10px_rgba(229,9,20,0.6)]" aria-hidden="true" />
+            <span className="font-black text-[18px] uppercase tracking-tighter text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-[21px]">
+              Film<span className="text-[#e50914]">Flix</span>
             </span>
-            <p className="text-[15px] font-medium leading-snug text-white/80 lg:text-[17px]">
-              <span className="font-semibold text-white">#{activeIndex + 1}</span> on FilmFlix today
-            </p>
           </div>
 
-          {/* Synopsis (desktop) */}
-          {currentItem.overview && (
-            <p className="hidden max-w-xl text-center text-base font-medium leading-relaxed text-white/95 drop-shadow-md line-clamp-3 lg:block lg:text-left lg:text-lg">
-              {currentItem.overview}
-            </p>
-          )}
+          {/* Center pill nav */}
+          <div className="hidden lg:flex items-center gap-1">
+            <nav role="tablist" className="glass-header flex items-center rounded-full p-1.5 gap-1 border border-white/12">
+              {NAV_ITEMS.map(({ href, label, icon }) => {
+                const Icon =
+                  icon === 'home' ? Clapperboard : icon === 'film' ? Film : icon === 'tv' ? Tv : Plus;
+                const active = href === '/' ? window.location.pathname === '/' : window.location.pathname.startsWith(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    role="tab"
+                    aria-selected={active}
+                    className={cn(
+                      'nf-focus relative flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200',
+                      active
+                        ? 'bg-white text-black font-semibold shadow-[0_4px_18px_rgba(255,255,255,0.25)]'
+                        : 'text-white/65 hover:text-white hover:bg-white/[0.06]'
+                    )}
+                  >
+                    <Icon className={cn('h-4 w-4', active ? 'text-black' : '')} />
+                    <span className="hidden sm:inline">{label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
-          {/* Action Row: Solid White Play Pill + Split Glass [ + | ⓘ ] Pill */}
-          <div className="flex items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => router.push(watchHref)}
-              className="nf-focus inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white px-7 text-[15px] font-bold text-black shadow-[0_8px_28px_rgba(255,255,255,0.2)] transition-transform duration-200 hover:scale-[1.03] hover:bg-white/90 active:scale-95 cursor-pointer"
-              aria-label={`Play ${itemTitle}`}
-            >
-              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              <span>Play</span>
+          {/* Right utilities: search, settings */}
+          <div className="flex items-center gap-2">
+            <button className="nf-focus flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white">
+              <Plus className="h-4 w-4" aria-label="Settings" />
             </button>
-
-            <div className="inline-flex h-12 items-center rounded-full border border-white/20 bg-white/15 backdrop-blur-md shadow-lg">
-              <button
-                type="button"
-                onClick={handleToggleFav}
-                aria-label={isFav ? `Remove ${itemTitle} from My List` : `Add ${itemTitle} to My List`}
-                className="nf-focus flex h-full items-center justify-center rounded-l-full px-4 text-white transition-colors hover:bg-white/10 cursor-pointer"
-              >
-                {isFav ? <Check className="h-5 w-5 text-emerald-300" aria-hidden="true" /> : <Plus className="h-5 w-5" aria-hidden="true" />}
-              </button>
-              <span className="h-5 w-px bg-white/20" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => router.push(infoHref)}
-                aria-label={`More info about ${itemTitle}`}
-                className="nf-focus flex h-full items-center justify-center rounded-r-full px-4 text-white transition-colors hover:bg-white/10 cursor-pointer"
-              >
-                <Info className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Subtle hover chevrons */}
+      {/* Left-aligned action row + editorial content (bottom-left) */}
+      <div className="absolute inset-x-0 bottom-0 z-20 pb-14 px-6 sm:pb-24 lg:pb-32 lg:pl-14 pr-6">
+        <div className="w-full max-w-3xl space-y-6 lg:space-y-8">
+          {/* Metadata: type + year + rating */}
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-white/80 sm:text-sm">
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+              {isSeries ? 'Series' : 'Movie'}
+            </span>
+            {itemYear && <span>{itemYear}</span>}
+            {currentItem.vote_average > 0 && (
+              <>
+                <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  {currentItem.vote_average.toFixed(1)}
+                </span>
+              </>
+            )}
+            <span className="h-1 w-1 rounded-full bg-white/40" aria-hidden="true" />
+            <span className="text-white/70 uppercase tracking-[0.12em] text-[10px]">HD</span>
+          </div>
+
+          {/* Big bold title */}
+          <h1 className="line-clamp-2 text-4xl font-black tracking-tight text-white drop-shadow-[0_8px_40px_rgba(0,0,0,0.9)] sm:text-6xl lg:text-7xl lg:leading-[1.02] italic">
+            {itemTitle}
+          </h1>
+
+          {/* Synopsis */}
+          {currentItem.overview && (
+            <p className="line-clamp-3 max-w-[46rem] text-sm leading-relaxed text-white/85 sm:text-base lg:text-lg">
+              {currentItem.overview}
+            </p>
+          )}
+
+          {/* Action row: solid white Play + translucent dark split pill (+ i) */}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push(watchHref)}
+              className="nf-focus inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-white px-8 text-sm font-black text-black shadow-[0_10px_36px_rgba(255,255,255,0.3)] transition-all duration-200 hover:scale-[1.04] hover:bg-white/95 active:scale-95 cursor-pointer"
+              aria-label={`Play ${itemTitle}`}
+            >
+              <Play className="h-4.5 w-4.5 fill-current" aria-hidden="true" />
+              <span>Play</span>
+            </button>
+            <button
+              type="button"
+              className="nf-focus inline-flex h-13 items-center justify-center gap-2 rounded-full border border-white/20 bg-black/45 px-8 text-sm font-bold text-white backdrop-blur-md transition-all duration-200 hover:bg-white/[0.12] hover:border-white/35 active:scale-95 cursor-pointer"
+              aria-label={`More info about ${itemTitle}`}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Info className="h-4 w-4 ml-1" aria-hidden="true" />
+              <span>More</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Hover arrows */}
       {items.length > 1 && (
         <>
           <button
             type="button"
             onClick={goToPrev}
             aria-label="Previous title"
-            className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 h-12 w-12 items-center justify-center rounded-full bg-black/35 text-white/80 backdrop-blur-md opacity-0 transition-all duration-300 hover:bg-black/65 hover:text-white group-hover:opacity-100 cursor-pointer"
+            className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 h-13 w-13 items-center justify-center rounded-full bg-black/30 text-white/85 backdrop-blur-md opacity-0 transition-all duration-300 hover:bg-black/60 hover:text-white group-hover:opacity-100 cursor-pointer"
           >
             <ChevronLeft className="h-6 w-6" aria-hidden="true" />
           </button>
@@ -231,17 +222,17 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
             type="button"
             onClick={goToNext}
             aria-label="Next title"
-            className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 h-12 w-12 items-center justify-center rounded-full bg-black/35 text-white/80 backdrop-blur-md opacity-0 transition-all duration-300 hover:bg-black/65 hover:text-white group-hover:opacity-100 cursor-pointer"
+            className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 h-13 w-13 items-center justify-center rounded-full bg-black/30 text-white/85 backdrop-blur-md opacity-0 transition-all duration-300 hover:bg-black/60 hover:text-white group-hover:opacity-100 cursor-pointer"
           >
             <ChevronRight className="h-6 w-6" aria-hidden="true" />
           </button>
         </>
       )}
 
-      {/* Slide Dots */}
+      {/* Slide dots */}
       {items.length > 1 && (
         <div
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 lg:left-auto lg:translate-x-0 lg:bottom-24 lg:right-16"
+          className="absolute bottom-6 right-6 z-30 flex items-center gap-2 lg:bottom-10 lg:right-16"
           role="tablist"
           aria-label="Featured slides"
         >
@@ -260,26 +251,49 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
           ))}
         </div>
       )}
+
+      {/* Poster thumbnails of other movies */}
+      {items.length > 1 && (
+        <div className="absolute bottom-6 left-6 z-30 flex items-center gap-2 overflow-x-auto max-w-[70%] lg:bottom-10 lg:left-14">
+          {items.map((slide, i) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => setActiveIndex(i)}
+              aria-label={`Show ${slide.title || slide.name}`}
+              className={cn(
+                'shrink-0 rounded-md overflow-hidden border-2 transition-all duration-200 cursor-pointer',
+                i === activeIndex
+                  ? 'border-white scale-110 shadow-[0_0_12px_rgba(255,255,255,0.5)]'
+                  : 'border-white/20 opacity-60 hover:opacity-100 hover:border-white/40'
+              )}
+            >
+              <img
+                src={slide.poster_path ? `https://image.tmdb.org/t/p/w92${slide.poster_path}` : 'https://placehold.co/92x138/1a140c/ffffff?text=?'}
+                alt={slide.title || slide.name || 'Movie'}
+                className="h-[56px] w-[38px] object-cover"
+                loading="lazy"
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
 export function HeroCarouselSkeleton() {
   return (
-    <section
-      className="relative z-0 h-[85vh] min-h-[540px] max-h-[840px] w-full bg-[#050505]"
-      aria-label="Featured billboard loading"
-    >
-      <div className="absolute inset-0 bg-[#1a1a1a] animate-pulse" />
-      <div className="absolute inset-0 flex items-end pb-20 px-6 lg:pb-24 lg:pl-16">
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 lg:mx-0 lg:items-start lg:gap-5">
-          <div className="h-14 w-3/5 rounded-xl bg-white/10 animate-pulse" />
-          <div className="h-5 w-2/5 rounded-lg bg-white/10 animate-pulse" />
-          <div className="h-6 w-48 rounded-lg bg-white/10 animate-pulse" />
-          <div className="hidden h-16 w-4/5 rounded-xl bg-white/10 animate-pulse lg:block" />
-          <div className="flex gap-3">
-            <div className="h-12 w-28 rounded-full bg-white/15 animate-pulse" />
-            <div className="h-12 w-24 rounded-full bg-white/10 animate-pulse" />
+    <section className="relative z-0 h-screen min-h-[720px] w-full bg-[#14100a]" aria-label="Featured billboard loading">
+      <div className="absolute inset-0 bg-[#1a140c] animate-pulse" />
+      <div className="absolute bottom-0 left-0 right-0 z-20 pb-14 px-6 sm:pb-24 lg:pb-32 lg:pl-14 pr-6">
+        <div className="w-full max-w-3xl space-y-6 lg:space-y-8">
+          <div className="h-12 w-1/3 rounded-xl bg-white/10 animate-pulse" />
+          <div className="h-24 w-5/6 rounded-xl bg-white/10 animate-pulse" />
+          <div className="h-16 w-2/3 rounded-lg bg-white/10 animate-pulse" />
+          <div className="flex gap-3 pt-2">
+            <div className="h-13 w-28 rounded-full bg-white/15 animate-pulse" />
+            <div className="h-13 w-40 rounded-full bg-white/10 animate-pulse" />
           </div>
         </div>
       </div>
