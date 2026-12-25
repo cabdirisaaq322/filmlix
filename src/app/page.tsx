@@ -5,13 +5,7 @@ import { HeroCarousel, HeroCarouselSkeleton } from '@/components/HeroCarousel';
 import { MediaRow } from '@/components/MediaRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatching';
 import { Top10Rankings } from '@/components/Top10Rankings';
-import { CarouselRow } from '@/components/CarouselRow';
 import { ScrollToTop } from '@/components/ScrollToTop';
-import {
-  MOCK_MOVIES,
-  MOCK_TV_SHOWS,
-  PROVIDERS,
-} from '@/lib/mock';
 import {
   isTMDBConfigured,
   getTrendingAll,
@@ -40,18 +34,6 @@ export const metadata: Metadata = {
 
 async function settled<T>(promise: Promise<T>): Promise<T | null> {
   try { return await promise; } catch { return null; }
-}
-
-function providerSwitcher() {
-  return (
-    <select className="nf-focus appearance-none rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.1] hover:text-white cursor-pointer">
-      {PROVIDERS.map((p: { id: string; name: string }) => (
-        <option key={p.id} value={p.id} className="bg-[#0b0c14] text-white">
-          {p.name}
-        </option>
-      ))}
-    </select>
-  );
 }
 
 async function FeaturedContent() {
@@ -150,7 +132,7 @@ export default function HomePage() {
       {!configured && <HomeSetupNotice />}
 
       {configured && (
-        <div className="-mt-[54px] md:-mt-[68px]">
+        <div>
           <Suspense fallback={<HeroCarouselSkeleton />}>
             <FeaturedContent />
           </Suspense>
@@ -165,94 +147,6 @@ export default function HomePage() {
             <TopRankingsContent />
           </Suspense>
         )}
-
-        {/* New carousels */}
-        <div className="relative">
-          <CarouselRow
-            title="Trending Movies"
-            items={MOCK_MOVIES.map((item) => ({
-  id: item.id,
-  title: item.title,
-  name: item.name,
-  poster_path: item.poster_path,
-  vote_average: item.vote_average,
-  release_date: item.release_date,
-  first_air_date: item.first_air_date,
-  media_type: item.media_type,
-}))}
-            href="/movies"
-          />
-        </div>
-
-        <div className="relative">
-          <CarouselRow
-            title="Trending Series"
-            items={MOCK_TV_SHOWS.map((item) => ({
-  id: item.id,
-  title: item.title,
-  name: item.name,
-  poster_path: item.poster_path,
-  vote_average: item.vote_average,
-  release_date: item.release_date,
-  first_air_date: item.first_air_date,
-  media_type: item.media_type,
-}))}
-            href="/tv"
-          />
-        </div>
-
-        <div className="relative">
-          <CarouselRow
-            title="Movies on Netflix"
-            headerRight={providerSwitcher()}
-            items={MOCK_MOVIES.map((item) => ({
-  id: item.id,
-  title: item.title,
-  name: item.name,
-  poster_path: item.poster_path,
-  vote_average: item.vote_average,
-  release_date: item.release_date,
-  first_air_date: item.first_air_date,
-  media_type: item.media_type,
-}))}
-            href="/movies"
-          />
-        </div>
-
-        <div className="relative">
-          <CarouselRow
-            title="TV Series on Netflix"
-            headerRight={providerSwitcher()}
-            items={MOCK_TV_SHOWS.map((item) => ({
-  id: item.id,
-  title: item.title,
-  name: item.name,
-  poster_path: item.poster_path,
-  vote_average: item.vote_average,
-  release_date: item.release_date,
-  first_air_date: item.first_air_date,
-  media_type: item.media_type,
-}))}
-            href="/tv"
-          />
-        </div>
-
-        <div className="relative mb-20">
-          <CarouselRow
-            title="Award Winning Movies"
-            items={MOCK_MOVIES.map((item) => ({
-  id: item.id,
-  title: item.title,
-  name: item.name,
-  poster_path: item.poster_path,
-  vote_average: item.vote_average,
-  release_date: item.release_date,
-  first_air_date: item.first_air_date,
-  media_type: item.media_type,
-}))}
-            href="/top-rated?tab=movie"
-          />
-        </div>
 
         {configured && (
           <Suspense fallback={<MediaRow title="Trending Now" isLoading />}><TrendingContent /></Suspense>

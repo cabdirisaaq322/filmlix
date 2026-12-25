@@ -79,7 +79,7 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#08080c] text-slate-100">
         <Navbar />
-        <main className="box-border min-w-0 w-full max-w-full flex-1 pt-[96px] md:pt-[68px]">{children}</main>
+        <main className="box-border min-w-0 w-full max-w-full flex-1">{children}</main>
         <Footer />
         <script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" async />
       </body>
