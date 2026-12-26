@@ -41,7 +41,6 @@ import { useBlockedMovieIds } from '@/lib/blocklist-client';
 import { MediaCard } from '@/components/MediaCard';
 import { CastMember } from '@/components/CastMember';
 import { BottomFloatingDock } from '@/components/BottomFloatingDock';
-import { FloatingActionButton } from '@/components/FloatingActionButton';
 import { extractPalette } from '@/lib/color-palette';
 import { DownloadButton } from '@/components/DownloadButton';
 import { cn } from '@/lib/utils';
@@ -890,11 +889,7 @@ export function WatchPageClient({
 
       {/* Bottom-center floating dock (mobile/tablet only, hidden during playback) */}
       <BottomFloatingDock
-        hide={isPlaying}
-        tint={dominant}
-      />
-      <FloatingActionButton
-        hide={isPlaying}
+        hide={true}
         tint={dominant}
       />
     </div>

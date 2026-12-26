@@ -23,7 +23,6 @@ import {
 } from '@/lib/tmdb';
 import { Compass, AlertTriangle } from 'lucide-react';
 import { BottomFloatingDock } from '@/components/BottomFloatingDock';
-import { FloatingActionButton } from '@/components/FloatingActionButton';
 
 export const metadata: Metadata = {
   title: 'FilmFlix - Watch Movies & TV Series Free Online',
@@ -215,7 +214,6 @@ export default function HomePage() {
       </div>
 
       <BottomFloatingDock />
-      <FloatingActionButton />
       <ScrollToTop />
     </div>
   );

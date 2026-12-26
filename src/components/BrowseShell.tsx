@@ -7,7 +7,6 @@ import { FilterBar } from './FilterBar';
 import { Pagination } from './Pagination';
 import { BackButton } from './BackButton';
 import { BottomFloatingDock } from './BottomFloatingDock';
-import { FloatingActionButton } from './FloatingActionButton';
 import { SearchX, Film } from 'lucide-react';
 import type { MediaItem, GenreOption, SortOption } from '@/lib/tmdb';
 
@@ -109,7 +108,6 @@ export function BrowseShell({
       <Pagination page={page} totalPages={totalPages} />
 
       <BottomFloatingDock />
-      <FloatingActionButton />
     </div>
   );
 }

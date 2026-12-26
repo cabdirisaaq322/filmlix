@@ -18,9 +18,7 @@ const DOCK_ITEMS: DockItem[] = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/movies', label: 'Movies', icon: Film },
   { href: '/tv', label: 'TV Shows', icon: Tv },
-  { href: '/favorites', label: 'Watchlist', icon: Heart },
   { href: '/search', label: 'Search', icon: Search },
-  { href: '/anime', label: 'Anime', icon: Film },
   { href: '/settings', label: 'Settings', icon: Settings, action: 'openMenu' },
 ];
 
@@ -66,7 +64,7 @@ export function BottomFloatingDock({
     <>
       <nav
         className={cn(
-          'fixed left-1/2 -translate-x-1/2 bottom-[calc(16px+env(safe-area-inset-bottom))] lg:hidden z-[90] flex w-[min(90vw,460px)] items-center justify-between rounded-full border px-4 py-2.5 shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-md select-none',
+          'fixed left-1/2 -translate-x-1/2 bottom-[calc(16px+env(safe-area-inset-bottom))] lg:hidden z-[90] flex w-[min(96vw,600px)] items-center justify-between rounded-full border px-2 py-2.5 shadow-[0_10px_40px_rgba(0,0,0,0.6)] backdrop-blur-md select-none overflow-x-auto',
           `border-${tint ? 'white/20' : 'white/10'}`,
           tint ? `bg-[${surfaceBg}]` : 'bg-[#0b0c14]/70',
           tint ? `shadow-[${activeShadow}]` : 'shadow-[0_10px_40px_rgba(0,0,0,0.6)]',
