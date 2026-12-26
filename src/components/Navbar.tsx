@@ -78,19 +78,18 @@ export function Navbar() {
     <>
       <header
         data-scrolled={scrolled}
-        className="fixed top-0 inset-x-0 z-30 pointer-events-none px-4 sm:px-6 lg:px-12 py-3.5 lg:py-5"
+        className="fixed top-0 inset-x-0 z-50 pointer-events-none px-4 sm:px-6 lg:px-12 py-3.5 lg:py-5"
         aria-label="Main navigation"
       >
         <div className="flex items-center justify-between gap-4">
           {/* Left Brand */}
           <div className="flex items-center pointer-events-auto">
-            <Link
-              href="/"
-              aria-label="FilmFlix home"
-              className="nf-focus group relative shrink-0 select-none whitespace-nowrap text-[20px] font-black uppercase tracking-[-0.04em] text-white transition-transform duration-300 hover:scale-105 sm:text-[23px] lg:text-[26px]"
-            >
-              <span className="text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">Film</span>
-              <span className="text-[#e50914] drop-shadow-[0_2px_12px_rgba(229,9,20,0.45)]">Flix</span>
+            <Link href="/" aria-label="FilmFlix home">
+              <img
+                src="/filmflix-logo.svg"
+                alt="FilmFlix"
+                className="block h-8 w-auto md:h-10 lg:h-11 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+              />
             </Link>
           </div>
 
