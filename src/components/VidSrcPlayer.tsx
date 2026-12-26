@@ -68,20 +68,20 @@ const SERVERS: StreamServer[] = [
         : `https://bingeapi.st/embed/movie/${tmdbId}`,
   },
   {
-    id: 'vidora',
-    name: 'Server 3',
-    build: ({ type, tmdbId, season, episode }) =>
-      type === 'tv'
-        ? `https://vidora.ac/tv/${tmdbId}/${season}/${episode}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`
-        : `https://vidora.ac/movie/${tmdbId}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`,
-  },
-  {
     id: 'cinezo',
-    name: 'Server 4',
+    name: 'Server 3',
     build: ({ type, tmdbId, season, episode }) =>
       type === 'tv'
         ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`
         : `https://player.cinezo.live/embed/movie/${tmdbId}?autoplay=true&poster=true&chromecast=true&servericon=true&setting=true&pip=true&download=true&font=Roboto&fontcolor=6f63ff&fontsize=20&opacity=0.5&primarycolor=e8b86d&secondarycolor=0a0a12&iconcolor=ffffff`,
+  },
+  {
+    id: 'vidora',
+    name: 'Server 4',
+    build: ({ type, tmdbId, season, episode }) =>
+      type === 'tv'
+        ? `https://vidora.ac/tv/${tmdbId}/${season}/${episode}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`
+        : `https://vidora.ac/movie/${tmdbId}?primaryColor=d9dde2&secondaryColor=464b52&iconColor=eceef1&title=true&poster=true&autoplay=true&nextbutton=true`,
   },
   {
     id: 'cinesrc',
