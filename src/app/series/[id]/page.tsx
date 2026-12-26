@@ -9,6 +9,7 @@ import {
   MOCK_RECOMMENDATIONS,
 } from '@/lib/mock';
 import { MediaCard } from '@/components/MediaCard';
+import { DownloadButton } from '@/components/DownloadButton';
 
 export const metadata: Metadata = {
   title: 'Breaking Bad - Watch Series Online',
@@ -155,13 +156,7 @@ export default function SeriesDetailPage({ }: { params: { id: string } }) {
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Watchlist</span>
                   </button>
-                  <button
-                    type="button"
-                    className="nf-focus inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/12 px-8 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/25 hover:border-white/35 active:scale-95 cursor-pointer"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Download</span>
-                  </button>
+                  <DownloadButton href={`https://streamrip.fun/tv/${series.id}/1/1`} />
                 </div>
               </div>
 

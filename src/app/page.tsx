@@ -131,6 +131,15 @@ export default function HomePage() {
   return (
     <div className="bg-[#050505] pb-24 lg:pb-0 relative overflow-hidden">
       <h1 className="sr-only">FilmFlix - Watch Movies &amp; TV Series Free Online in HD</h1>
+      <div className="absolute top-6 left-4 z-50 lg:hidden rounded-lg bg-gradient-to-r from-black/60 to-transparent px-2 py-1">
+        <Link href="/" aria-label="FilmFlix home">
+          <img
+            src="/filmflix-logo.svg"
+            alt="FilmFlix"
+            className="block h-7 w-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+          />
+        </Link>
+      </div>
       {!configured && <HomeSetupNotice />}
 
       {configured && (

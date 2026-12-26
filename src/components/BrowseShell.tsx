@@ -1,8 +1,13 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { MediaGrid } from './MediaGrid';
 import { FilterBar } from './FilterBar';
 import { Pagination } from './Pagination';
 import { BackButton } from './BackButton';
+import { BottomFloatingDock } from './BottomFloatingDock';
+import { FloatingActionButton } from './FloatingActionButton';
 import { SearchX, Film } from 'lucide-react';
 import type { MediaItem, GenreOption, SortOption } from '@/lib/tmdb';
 
@@ -41,10 +46,13 @@ export function BrowseShell({
   mobileScrollableGrid = false,
   showCatalogueLabel = true,
 }: BrowseShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+
   const hasFilters = showFilters && genres && sorts && years && active;
 
   return (
-    <div className="nf-row-pad w-full space-y-8 py-8 pt-24 md:pt-28">
+    <div className="nf-row-pad w-full space-y-8 py-8 pt-24 md:pt-28 pb-24 lg:pb-0">
       <div className="space-y-4">
         <BackButton className="w-fit" />
         <header className="space-y-3">
@@ -99,6 +107,10 @@ export function BrowseShell({
       )}
 
       <Pagination page={page} totalPages={totalPages} />
+
+      <BottomFloatingDock />
+      <FloatingActionButton />
     </div>
   );
 }
+

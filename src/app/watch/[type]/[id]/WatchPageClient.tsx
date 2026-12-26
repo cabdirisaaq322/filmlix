@@ -19,6 +19,8 @@ import {
   ThumbsUp,
   Users,
   Sparkles,
+  MessageCircle,
+  ArrowLeft,
 } from 'lucide-react';
 import Link from 'next/link';
 import { toggleFavorite, isFavorite } from '@/lib/favorites';
@@ -38,6 +40,10 @@ import {
 import { useBlockedMovieIds } from '@/lib/blocklist-client';
 import { MediaCard } from '@/components/MediaCard';
 import { CastMember } from '@/components/CastMember';
+import { BottomFloatingDock } from '@/components/BottomFloatingDock';
+import { FloatingActionButton } from '@/components/FloatingActionButton';
+import { extractPalette } from '@/lib/color-palette';
+import { DownloadButton } from '@/components/DownloadButton';
 import { cn } from '@/lib/utils';
 
 interface WatchPageClientProps {
@@ -63,6 +69,8 @@ export function WatchPageClient({
 
   const title = details.title || details.name || 'Unknown Title';
   const year = details.release_date?.slice(0, 4) || details.first_air_date?.slice(0, 4) || '';
+  const lastAirDate = details.last_air_date?.slice(0, 4);
+  const yearRange = lastAirDate ? `${year}–${lastAirDate}` : year;
   const genres = details.genres || [];
   const seasons = details.seasons?.filter((s) => s.season_number > 0) || [];
   const hasEpisodes = type === 'tv' && seasons.length > 0;
@@ -79,11 +87,26 @@ export function WatchPageClient({
   const [isFav, setIsFav] = useState(false);
   const [liked, setLiked] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [palette, setPalette] = useState<{
+    dominant: string;
+    accent: string;
+    bg: string;
+    text: string;
+  } | null>(null);
 
   const playerSectionRef = useRef<HTMLDivElement>(null);
 
   const blockedIds = useBlockedMovieIds();
   const isTitleBlocked = BLOCKLISTED_MOVIE_IDS.includes(tmdbId) || blockedIds.includes(tmdbId);
+
+  // Extract dynamic palette from backdrop
+  useEffect(() => {
+    if (!details.backdrop_path) {
+      setPalette(null);
+      return;
+    }
+    extractPalette(getBackdropUrl(details.backdrop_path, 'w780')).then(setPalette);
+  }, [details.backdrop_path]);
 
   useEffect(() => {
     if (isTitleBlocked) return;
@@ -190,7 +213,15 @@ export function WatchPageClient({
     const m = minutes % 60;
     return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
+  const endTime = runtime
+    ? new Date(Date.now() + runtime * 60 * 1000).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
   const cast = details.credits?.cast?.slice(0, 16) || [];
+  const director =
+    details.credits?.crew?.find((c) => c.job === 'Director')?.name || 'Unknown Director';
   const genreSlugMap: Record<string, string> = {};
   for (const g of [...MOVIE_GENRES, ...TV_GENRES]) {
     genreSlugMap[g.name.toLowerCase()] = g.slug;
@@ -198,6 +229,10 @@ export function WatchPageClient({
   const backdropUrl = getBackdropUrl(details.backdrop_path, 'original');
   const ambientUrl = getBackdropUrl(details.backdrop_path, 'w780');
   const posterUrl = getPosterUrl(details.poster_path, 'w500');
+
+  const dominant = palette?.dominant || '#e50914';
+  const accentBg = palette?.bg || 'rgba(229, 9, 20, 0.15)';
+  const surfaceBorder = palette ? `${palette.dominant}40` : 'white/10';
 
   const recommendationGenreIds = new Set(genres.map((genre) => genre.id));
   const recommended = (() => {
@@ -230,6 +265,11 @@ export function WatchPageClient({
     .filter((v: TMDBVideo) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
     .slice(0, 6);
 
+  const studios = details.production_companies?.slice(0, 4) || [];
+  const inCollection = details.collection || null;
+  const countries = details.production_countries?.slice(0, 2) || [];
+  const languages = details.spoken_languages?.slice(0, 2) || [];
+
   if (isTitleBlocked) {
     return (
       <div className="min-h-screen bg-[#06060a] text-white pb-24 pt-[72px]">
@@ -253,21 +293,78 @@ export function WatchPageClient({
   }
 
   return (
-    <div className="relative min-h-screen bg-[#06060a] text-white pb-24">
-      {/* Subtle ambient theater glow behind the player */}
+    <div
+      className={cn(
+        'relative select-none min-h-screen text-white',
+        'bg-[#06060a] pt-20 md:pt-24',
+        'lg:pb-0',
+        isPlaying ? 'pb-24' : 'pb-24'
+      )}
+    >
+      {/* Back button + brand */}
+      <div className="nf-row-pad pt-2">
+        <Link
+          href="/"
+          className="nf-focus inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.1] sm:px-4 sm:py-2.5"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back</span>
+        </Link>
+      </div>
+      <div className="nf-row-pad pt-2">
+        <DownloadButton
+          href={
+            type === 'movie'
+              ? `https://streamrip.fun/movie/${tmdbId}`
+              : `https://streamrip.fun/tv/${tmdbId}/${initialSeason}/${initialEpisode}`
+          }
+        />
+      </div>
+
+      {/* Ambient glow tinted to movie palette */}
       {ambientUrl && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-25 blur-3xl"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-30 blur-3xl"
         >
           <img src={ambientUrl} alt="" className="h-full w-full scale-110 object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#06060a]/30 via-[#06060a]/75 to-[#06060a]" />
         </div>
       )}
 
-      <div className="relative z-10 mx-auto max-w-[1440px] space-y-10 pt-3 md:space-y-12 md:pt-5">
+      {/* ============ MOBILE / TABLET TOP BAR (< lg) ============ */}
+      <div className="fixed top-0 left-0 right-0 z-[60] lg:hidden px-4 py-3.5">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => window.history.back()}
+            className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] text-white transition-colors hover:bg-white/[0.12]"
+            aria-label="Back"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <div className="flex items-center justify-center flex-1">
+            <span className="text-xs font-bold uppercase tracking-tighter text-white">
+              {type === 'tv' ? 'TV Series' : 'Movie'}
+            </span>
+          </div>
+          <button
+            onClick={handleShare}
+            className="nf-focus flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] text-white transition-colors hover:bg-white/[0.12]"
+            aria-label="Share"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          'relative z-10 mx-auto max-w-[1440px] space-y-10 pt-3 md:space-y-12 md:pt-5',
+          isPlaying ? 'pb-24' : 'pb-24'
+        )}
+      >
         {/* COMPACT BREADCRUMB BAR */}
-        <div className="nf-row-pad">
+        <div className="nf-row-pad lg:hidden">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
             <Link
               href={type === 'tv' ? '/tv' : '/movies'}
@@ -281,8 +378,8 @@ export function WatchPageClient({
           </div>
         </div>
 
-        {/* HERO PLAYER */}
-        <div ref={playerSectionRef} className="nf-row-pad -mt-6 md:-mt-8">
+        {/* ============ HERO PLAYER ============ */}
+        <div ref={playerSectionRef} className="nf-row-pad">
           <VidSrcPlayer
             type={type}
             tmdbId={tmdbId}
@@ -290,7 +387,7 @@ export function WatchPageClient({
             season={selectedSeason}
             episode={selectedEpisode}
             title={title}
-            releaseYear={year}
+            releaseYear={yearRange}
             voteAverage={details.vote_average}
             backdropUrl={backdropUrl}
             isPlaying={isPlaying}
@@ -300,9 +397,22 @@ export function WatchPageClient({
           />
         </div>
 
-        {/* EDITORIAL TITLE & METADATA CARD */}
+        {/* ============ EDITORIAL TITLE & METADATA CARD ============ */}
         <section className="nf-row-pad" aria-label="Title details">
-          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-[#0d0e16]/95 via-[#0b0c12]/95 to-[#090a0f]/95 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-7 md:p-9">
+          <div
+            className={cn(
+              'overflow-hidden rounded-2xl border p-5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:p-7 md:p-9',
+              `border-${surfaceBorder}`,
+              `bg-gradient-to-br from-[#0d0e16]/90 via-[#0b0c12]/90 to-[#090a0f]/90`,
+            )}
+            style={
+              palette
+                ? {
+                    background: `linear-gradient(to bottom right, rgba(${hexToRgb(palette.dominant).join(', ')}, 0.12), rgba(11, 12, 20, 0.90), rgba(9, 10, 15, 0.90))`,
+                  }
+                : {}
+            }
+          >
             <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
               {/* Poster thumbnail (desktop/tablet) */}
               {details.poster_path && (
@@ -322,45 +432,50 @@ export function WatchPageClient({
                 <div className="space-y-3">
                   {/* Type + status pills */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-600/10 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-red-400">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white">
                       {type === 'tv' ? <Tv className="h-3 w-3" aria-hidden="true" /> : <Film className="h-3 w-3" aria-hidden="true" />}
                       {type === 'tv' ? 'TV Series' : 'Movie'}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-300">
-                      HD
-                    </span>
+                    {details.status && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-300">
+                        {details.status}
+                      </span>
+                    )}
                   </div>
 
                   {/* Title */}
-                  <h1 className="text-balance text-2xl font-black tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
+                  <h1 className={cn('text-balance font-black tracking-tight text-white italic', 'text-2xl sm:text-4xl lg:text-[42px] lg:leading-[1.1]')}>
                     {title}
                   </h1>
 
                   {/* Meta line */}
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-slate-300 sm:text-sm">
                     {details.vote_average > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/25 bg-amber-500/15 px-2 py-0.5 text-amber-300 font-bold">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.08] px-2 py-0.5 text-white font-bold">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-white" aria-hidden="true" />
                         {details.vote_average.toFixed(1)}
                       </span>
                     )}
-                    {year && (
-                      <span className="inline-flex items-center gap-1.5 text-slate-300">
+                    {yearRange && (
+                      <span className="inline-flex items-center gap-1.5 text-white">
                         <Calendar className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                        {year}
+                        {yearRange}
                       </span>
                     )}
-                    {type === 'tv' ? (
-                      <span className="inline-flex items-center gap-1.5 text-slate-300">
-                        <Layers className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                        {seasons.length || 1} {seasons.length === 1 ? 'Season' : 'Seasons'}
-                      </span>
-                    ) : runtime > 0 ? (
-                      <span className="inline-flex items-center gap-1.5 text-slate-300">
+                    {runtime > 0 && (
+                      <span className="inline-flex items-center gap-1.5 text-white">
                         <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
                         {formatRuntime(runtime)}
                       </span>
-                    ) : null}
+                    )}
+                  </div>
+
+                  {/* Director */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-slate-300 sm:text-sm">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="text-slate-500">Director:</span>
+                      <span className="text-white">{director}</span>
+                    </span>
                   </div>
 
                   {/* Genre pills */}
@@ -372,7 +487,7 @@ export function WatchPageClient({
                           <Link
                             key={g.id}
                             href={slug ? `/genre/${slug}` : `/genre/${encodeURIComponent(g.name)}`}
-                            className="nf-focus rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+                            className="nf-focus rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs font-medium text-white transition-colors hover:border-white/25 hover:bg-white/[0.08]"
                           >
                             {g.name}
                           </Link>
@@ -380,74 +495,121 @@ export function WatchPageClient({
                       })}
                     </div>
                   )}
-                </div>
 
-                {/* Synopsis */}
-                <p className="max-w-3xl text-sm leading-relaxed text-slate-300/90 sm:text-[15.5px]">
-                  {details.overview || 'Stream this title in stunning high definition on FilmFlix.'}
-                </p>
-
-                {/* Unified Action Bar */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={handlePlay}
-                    className="nf-focus inline-flex items-center gap-2 rounded-full bg-[#e50914] px-6 py-2.5 text-sm font-bold text-white shadow-[0_6px_24px_rgba(229,9,20,0.4)] transition-all hover:scale-[1.02] hover:bg-[#ff1f2d] active:scale-95 cursor-pointer"
-                  >
-                    {playAnim ? (
-                      <Play className="h-4 w-4 fill-current animate-pulse" aria-hidden="true" />
-                    ) : isPlaying ? (
-                      <Pause className="h-4 w-4 fill-current" aria-hidden="true" />
-                    ) : (
-                      <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                    )}
-                    <span>{isPlaying ? 'Pause Player' : 'Watch Now'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleToggleFavorite}
-                    className={cn(
-                      'nf-focus inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer',
-                      isFav
-                        ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
-                        : 'border-white/[0.12] bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
-                    )}
-                    aria-label={isFav ? 'Remove from My List' : 'Add to My List'}
-                  >
-                    {isFav ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                    <span>{isFav ? 'In My List' : 'My List'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setLiked((p) => !p)}
-                    className={cn(
-                      'nf-focus inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer',
-                      liked
-                        ? 'border-amber-400/30 bg-amber-500/15 text-amber-300'
-                        : 'border-white/[0.12] bg-white/[0.04] text-slate-200 hover:border-white/25 hover:bg-white/[0.09] hover:text-white'
-                    )}
-                    aria-label="Like title"
-                  >
-                    <ThumbsUp className={cn('h-4 w-4', liked && 'fill-current')} aria-hidden="true" />
-                    <span className="hidden sm:inline">{liked ? 'Liked' : 'Like'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="nf-focus inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition-all hover:border-white/25 hover:bg-white/[0.09] hover:text-white sm:text-sm cursor-pointer"
-                    aria-label="Share title"
-                  >
-                    {copied ? <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
-                    <span>{copied ? 'Copied!' : 'Share'}</span>
-                  </button>
+                  {/* Synopsis with Read More toggle */}
+                  <div className="relative">
+                    <p className="max-w-3xl text-sm leading-relaxed text-slate-300/90 sm:text-[15.5px] line-clamp-3">
+                      {details.overview || 'Stream this title in stunning high definition on FilmFlix.'}
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-white hover:text-white transition-colors cursor-pointer"
+                      aria-expanded="false"
+                    >
+                      Read More
+                      <span aria-hidden="true">…</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
+
+            {/* Metadata Card: Runtime (Ends ...), Language, Release Date, Budget, Revenue, Studios, Collection */}
+            <div className="mt-6 border border-white/[0.06] rounded-xl bg-[#0e0f18]/60 p-4 backdrop-blur-sm">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 text-sm">
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Runtime</span>
+                  <span className="text-white font-medium">
+                    {runtime > 0 ? `${formatRuntime(runtime)}` + (endTime ? ` · Ends ${endTime}` : '') : '—'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Language</span>
+                  <span className="text-white font-medium">
+                    {languages.length > 0 ? languages.map((l: { name: string }) => l.name).join(', ') : '—'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Release Date</span>
+                  <span className="text-white font-medium">
+                    {details.release_date || details.first_air_date || '—'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Budget</span>
+                  <span className="text-white font-medium">
+                    {type === 'movie' && details.budget ? `$${details.budget.toLocaleString()}` : '—'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1 sm:col-span-2">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Revenue</span>
+                  <span className="text-white font-medium">
+                    {type === 'movie' && details.revenue ? `$${details.revenue.toLocaleString()}` : '—'}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1 sm:col-span-2">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Studios</span>
+                  <span className="text-white font-medium text-[11px]">
+                    {studios.length > 0 ? studios.map((s: { name: string }) => s.name).join(', ') : '—'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Collection row */}
+              {inCollection && (
+                <div className="mt-4 flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.03] p-3">
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-tighter">Collection</span>
+                  <Link
+                    href={`/watch/movie/${inCollection.id}`}
+                    className="text-sm font-medium text-white hover:text-white"
+                  >
+                    {inCollection.name}
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
         </section>
+
+        {/* Unified Action Bar (desktop) */}
+        {!isPlaying && (
+          <section className="nf-row-pad lg:hidden">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handlePlay}
+                className="nf-focus inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3 text-sm font-black text-black shadow-[0_8px_24px_rgba(255,255,255,0.25)] transition-all hover:scale-[1.03] hover:bg-white/95 active:scale-95 cursor-pointer"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                <span>Play</span>
+              </button>
+              <div className="inline-flex items-center rounded-full border border-white/15 bg-black/60 px-1 py-1 backdrop-blur-sm">
+                <button
+                  type="button"
+                  onClick={handleToggleFavorite}
+                  aria-label={isFav ? 'Remove from watchlist' : 'Add to watchlist'}
+                  className={cn(
+                    'flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200',
+                    isFav
+                      ? 'text-emerald-400 bg-white/10 shadow-[0_0_10px_rgba(52,211,153,0.35)]'
+                      : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
+                  )}
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span className="mx-1 h-3 w-px bg-white/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Details"
+                  className="flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200 text-slate-300 hover:text-white hover:bg-white/[0.08]"
+                >
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* TOP CAST */}
         {cast.length > 0 && (
@@ -634,7 +796,7 @@ export function WatchPageClient({
                                 isCurrent ? 'bg-[#e50914] text-white' : 'bg-white text-black'
                               )}
                             >
-                              <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+                              <Play className="ml-0.5 h-4 w-4 fill-current" />
                             </span>
                           </div>
                           {isCurrent && (
@@ -708,7 +870,7 @@ export function WatchPageClient({
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-black/60 text-white shadow-xl backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:border-[#e50914] group-hover:bg-[#e50914]">
-                          <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+                          <Play className="ml-0.5 h-5 w-5 fill-current" />
                         </span>
                       </div>
                       <div className="absolute inset-x-0 bottom-0 p-3.5">
@@ -725,6 +887,22 @@ export function WatchPageClient({
           )}
         </section>
       </div>
+
+      {/* Bottom-center floating dock (mobile/tablet only, hidden during playback) */}
+      <BottomFloatingDock
+        hide={isPlaying}
+        tint={dominant}
+      />
+      <FloatingActionButton
+        hide={isPlaying}
+        tint={dominant}
+      />
     </div>
   );
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const m = hex.replace('#', '').match(/[\\da-f]{2}/gi);
+  if (!m) return [229, 9, 20];
+  return [parseInt(m[0], 16), parseInt(m[1], 16), parseInt(m[2], 16)] as [number, number, number];
 }

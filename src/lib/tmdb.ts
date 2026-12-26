@@ -50,6 +50,7 @@ export interface TMDBDetails {
   backdrop_path: string | null;
   release_date?: string;
   first_air_date?: string;
+  last_air_date?: string;
   vote_average: number;
   vote_count: number;
   genres: { id: number; name: string }[];
@@ -63,6 +64,14 @@ export interface TMDBDetails {
   external_ids?: { imdb_id: string | null };
   recommendations?: { results: (TMDBMovie | TMDBTVShow)[] };
   similar?: { results: (TMDBMovie | TMDBTVShow)[] };
+  status?: string;
+  tagline?: string;
+  budget?: number;
+  revenue?: number;
+  production_companies?: { id: number; name: string; logo_path: string | null; origin_country: string }[];
+  production_countries?: { iso_3166_1: string; name: string }[];
+  spoken_languages?: { english_name: string; iso_639_1: string; name: string }[];
+  collection?: { id: number; name: string; poster_path: string | null; backdrop_path: string | null } | null;
 }
 
 export interface TMDBSeason {

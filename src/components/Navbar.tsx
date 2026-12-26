@@ -78,7 +78,7 @@ export function Navbar() {
     <>
       <header
         data-scrolled={scrolled}
-        className="fixed top-0 inset-x-0 z-50 pointer-events-none px-4 sm:px-6 lg:px-12 py-3.5 lg:py-5"
+        className="hidden lg:block fixed top-0 inset-x-0 z-50 pointer-events-none px-4 sm:px-6 lg:px-12 py-3.5 lg:py-5"
         aria-label="Main navigation"
       >
         <div className="flex items-center justify-between gap-4">

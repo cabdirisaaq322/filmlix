@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 
 import './globals.css';
-import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { Navbar } from '@/components/Navbar';
 
 export const metadata: Metadata = {
   title: {
@@ -79,7 +79,7 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#08080c] text-slate-100">
         <Navbar />
-        <main className="box-border min-w-0 w-full max-w-full flex-1">{children}</main>
+        <main className="box-border min-w-0 w-full max-w-full flex-1 pb-24 lg:pb-0">{children}</main>
         <Footer />
         <script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" async />
       </body>
