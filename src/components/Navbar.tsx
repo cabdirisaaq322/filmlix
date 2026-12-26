@@ -11,7 +11,6 @@ const NAV_ITEMS = [
   { href: '/', label: 'Home', external: false },
   { href: '/movies', label: 'Movies', external: false },
   { href: '/tv', label: 'Shows', external: false },
-  { href: 'https://narutobox.site/', label: 'Anime', external: true },
   { href: '/favorites', label: 'My List', external: false },
 ] as const;
 
@@ -19,7 +18,6 @@ const MOBILE_MEDIA_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/movies', label: 'Movies' },
   { href: '/tv', label: 'TV Shows' },
-  { href: 'https://narutobox.site/', label: 'Anime' },
 ] as const;
 
 export function Navbar() {
