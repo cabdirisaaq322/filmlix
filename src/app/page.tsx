@@ -22,6 +22,8 @@ import {
   toMediaItems,
 } from '@/lib/tmdb';
 import { Compass, AlertTriangle } from 'lucide-react';
+import { BottomFloatingDock } from '@/components/BottomFloatingDock';
+import { FloatingActionButton } from '@/components/FloatingActionButton';
 
 export const metadata: Metadata = {
   title: 'FilmFlix - Watch Movies & TV Series Free Online',
@@ -127,7 +129,7 @@ export default function HomePage() {
   const genreSlugs = Array.from(new Set([...MOVIE_GENRES, ...TV_GENRES].map((g) => g.slug)));
 
   return (
-    <div className="bg-[#050505] pb-20 relative overflow-hidden">
+    <div className="bg-[#050505] pb-24 lg:pb-0 relative overflow-hidden">
       <h1 className="sr-only">FilmFlix - Watch Movies &amp; TV Series Free Online in HD</h1>
       {!configured && <HomeSetupNotice />}
 
@@ -139,7 +141,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <div className="relative z-10 mt-4 space-y-8 lg:space-y-12">
+      <div className="relative z-10 mt-4 space-y-8 lg:space-y-12 pb-24 lg:pb-0">
         <ContinueWatchingRow />
 
         {configured && (
@@ -203,6 +205,8 @@ export default function HomePage() {
         </section>
       </div>
 
+      <BottomFloatingDock />
+      <FloatingActionButton />
       <ScrollToTop />
     </div>
   );
