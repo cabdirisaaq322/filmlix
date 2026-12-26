@@ -9,7 +9,6 @@ const DRAWER_ITEMS = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/movies', label: 'Movies', icon: Film },
   { href: '/tv', label: 'TV Shows', icon: Tv },
-  { href: '/anime', label: 'Anime', icon: Film },
   { href: '/favorites', label: 'My List', icon: Heart },
 ] as const;
 
