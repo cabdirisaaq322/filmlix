@@ -83,12 +83,12 @@ export function Navbar() {
       >
         <div className="flex items-center justify-between gap-4">
           {/* Left Brand */}
-          <div className="flex items-center pointer-events-auto">
+          <div className="flex items-center pointer-events-auto shrink-0 mr-2">
             <Link href="/" aria-label="FilmFlix home">
               <img
                 src="/filmflix-logo.svg"
                 alt="FilmFlix"
-                className="block h-8 w-auto md:h-10 lg:h-11 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+                className="block h-8 w-auto max-w-[200px] md:h-10 md:max-w-[250px] lg:h-11 lg:max-w-[280px] object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
               />
             </Link>
           </div>
