@@ -29,7 +29,6 @@ const LINK_GROUPS: { title: string; links: { href: string; label: string; extern
       { href: '/favorites', label: 'My Watchlist' },
       { href: '/rankings', label: 'Top 10 Worldwide' },
       { href: '/search', label: 'Advanced Search' },
-      { href: '/admin', label: 'Admin Portal' },
     ],
   },
   {
