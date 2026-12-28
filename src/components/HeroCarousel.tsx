@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
-import { Play, Star, ChevronLeft, ChevronRight, Plus, Info } from 'lucide-react';
+import { Play, Star, ChevronLeft, ChevronRight, Plus, Info, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { toggleFavorite, isFavorite } from '@/lib/favorites';
 import { getBackdropUrl } from '@/lib/tmdb';
 
 interface HeroItem {
@@ -57,6 +58,10 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
     const timer = setInterval(goToNext, 7000);
     return () => clearInterval(timer);
   }, [paused, items.length, goToNext]);
+
+  useEffect(() => {
+    setInWatchlist(isFavorite(currentItem.media_type, currentItem.id));
+  }, [currentItem.media_type, currentItem.id]);
 
   return (
     <section
@@ -173,7 +178,15 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
           <div className="inline-flex items-center rounded-full border border-white/15 bg-black/60 px-1 py-1 backdrop-blur-sm">
             <button
               type="button"
-              onClick={() => setInWatchlist((p) => !p)}
+              onClick={() => {
+                const next = toggleFavorite({
+                  type: currentItem.media_type,
+                  id: currentItem.id,
+                  title: currentItem.title || currentItem.name || 'Unknown',
+                  poster_path: currentItem.poster_path,
+                });
+                setInWatchlist(next);
+              }}
               aria-label={inWatchlist ? 'Remove from watchlist' : 'Add to watchlist'}
               className={cn(
                 'flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-200',
@@ -182,7 +195,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                   : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
               )}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              {inWatchlist ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
             </button>
             <span className="mx-1 h-3 w-px bg-white/20" aria-hidden="true" />
             <button
