@@ -46,15 +46,15 @@ export function AnnouncementBanner() {
             href="https://t.me/filmflixoffi"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] transition-all hover:bg-white/[0.10] hover:border-white/20 cursor-pointer"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0088cc] text-white transition-all hover:bg-[#007bb5] shadow-[0_0_12px_rgba(0,136,204,0.45)] cursor-pointer"
             aria-label="Join Telegram channel"
           >
             <svg
-              width="14"
-              height="14"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#0088cc"
+              stroke="#ffffff"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -69,7 +69,7 @@ export function AnnouncementBanner() {
           <button
             type="button"
             onClick={handleShare}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] transition-all hover:bg-white/[0.10] hover:border-white/20 cursor-pointer"
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] transition-all hover:bg-white/[0.10] hover:border-white/20 cursor-pointer"
             aria-label="Share FilmFlix with a friend"
           >
             {copied ? (
