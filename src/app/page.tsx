@@ -147,9 +147,9 @@ export default function HomePage() {
             <Suspense fallback={<HeroCarouselSkeleton />}>
               <FeaturedContent />
             </Suspense>
-            <AnnouncementBanner />
           </div>
         )}
+        <AnnouncementBanner />
 
       <div className="relative z-10 mt-4 space-y-8 lg:space-y-12 pb-24 lg:pb-0">
         <ContinueWatchingRow />
