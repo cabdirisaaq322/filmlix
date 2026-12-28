@@ -51,6 +51,7 @@ interface WatchPageClientProps {
   details: TMDBDetails;
   initialSeason?: number;
   initialEpisode?: number;
+  initialTime?: number;
 }
 
 export function WatchPageClient({
@@ -59,12 +60,15 @@ export function WatchPageClient({
   details,
   initialSeason = 1,
   initialEpisode = 1,
+  initialTime = 0,
 }: WatchPageClientProps) {
   const searchParams = useSearchParams();
   const seasonParam = parseInt(searchParams.get('season') || '', 10);
   const episodeParam = parseInt(searchParams.get('episode') || '', 10);
+  const timeParam = parseInt(searchParams.get('t') || '', 10);
   const resolvedInitialSeason = !isNaN(seasonParam) && seasonParam >= 1 ? seasonParam : initialSeason;
   const resolvedInitialEpisode = !isNaN(episodeParam) && episodeParam >= 1 ? episodeParam : initialEpisode;
+  const resolvedInitialTime = !isNaN(timeParam) && timeParam >= 0 ? timeParam : initialTime;
 
   const title = details.title || details.name || 'Unknown Title';
   const year = details.release_date?.slice(0, 4) || details.first_air_date?.slice(0, 4) || '';
@@ -121,8 +125,9 @@ export function WatchPageClient({
       poster_path: details.poster_path,
       season: selectedSeason,
       episode: selectedEpisode,
+      progress: Math.max(0, resolvedInitialTime),
     });
-  }, [type, tmdbId, details.poster_path, details.title, details.name, selectedSeason, selectedEpisode, isTitleBlocked]);
+  }, [type, tmdbId, details.poster_path, details.title, details.name, selectedSeason, selectedEpisode, resolvedInitialTime, isTitleBlocked]);
 
   useEffect(() => {
     if (type !== 'tv') return;
@@ -384,6 +389,7 @@ export function WatchPageClient({
             imdbId={details.external_ids?.imdb_id ?? null}
             season={selectedSeason}
             episode={selectedEpisode}
+            initialTime={resolvedInitialTime}
             title={title}
             releaseYear={yearRange}
             voteAverage={details.vote_average}

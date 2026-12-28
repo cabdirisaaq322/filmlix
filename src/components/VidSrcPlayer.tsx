@@ -19,6 +19,7 @@ interface VidSrcPlayerProps {
   imdbId?: string | null;
   season?: number;
   episode?: number;
+  initialTime?: number;
   title?: string;
   releaseYear?: string;
   voteAverage?: number;
@@ -107,6 +108,7 @@ export function VidSrcPlayer({
   imdbId,
   season = 1,
   episode = 1,
+  initialTime = 0,
   title,
   releaseYear,
   voteAverage = 0,
@@ -133,10 +135,11 @@ export function VidSrcPlayer({
   const loadedRef = useRef(false);
 
   const selectedServer = SERVERS.find((s) => s.id === selectedServerId) ?? SERVERS[0];
-  const src =
+  const baseSrc =
     isPlaying && !isTitleBlocked
       ? selectedServer.build({ type, tmdbId, imdbId, season, episode, title })
       : null;
+  const src = baseSrc && initialTime && initialTime > 0 ? `${baseSrc}#t=${Math.floor(initialTime)}` : baseSrc;
 
   const handlePlay = useCallback(() => {
     onPlay?.();

@@ -5,6 +5,7 @@ export interface ContinueWatchingItem {
   poster_path: string | null;
   season?: number;
   episode?: number;
+  progress?: number; // seconds watched, for resume
   updatedAt: number;
 }
 
@@ -57,11 +58,11 @@ export function getContinueWatching(): ContinueWatchingItem[] {
   return readRaw();
 }
 
-export function saveContinueWatching(item: Omit<ContinueWatchingItem, 'updatedAt'>): void {
+export function saveContinueWatching(item: Omit<ContinueWatchingItem, 'updatedAt'>, progress?: number): void {
   if (typeof window === 'undefined') return;
   try {
     const current = readRaw().filter((c) => !(c.id === item.id && c.type === item.type));
-    const next = [{ ...item, updatedAt: Date.now() }, ...current].slice(0, MAX_ITEMS);
+    const next = [{ ...item, updatedAt: Date.now(), progress }, ...current].slice(0, MAX_ITEMS);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     invalidate();
   } catch {

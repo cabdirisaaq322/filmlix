@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Play, History, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Trash2 } from 'lucide-react';
 import { getPosterUrl } from '@/lib/tmdb';
 import {
   getContinueWatchingSnapshot,
@@ -43,15 +43,12 @@ export function ContinueWatchingRow() {
   return (
     <section className="group/row relative mb-12" aria-label="Continue Watching">
       <div className="nf-row-pad mb-3.5 flex items-center gap-2.5 md:mb-4">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-600/15 text-[#e50914] ring-1 ring-red-600/30">
-          <History className="h-4 w-4" />
-        </span>
         <h2 className="text-[18px] font-bold tracking-tight text-white md:text-[21px]">
-          Jump Back In
+          Continue Watching
         </h2>
         <button
           onClick={clearContinueWatching}
-          className="nf-focus ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 cursor-pointer"
+          className="nf-focus ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-300 transition-all hover:border-white/25 hover:bg-white/[0.08] hover:text-white cursor-pointer"
           title="Clear watch history"
           aria-label="Clear watch history"
         >
@@ -86,8 +83,8 @@ export function ContinueWatchingRow() {
               key={`${item.type}-${item.id}`}
               href={
                 item.type === 'tv'
-                  ? `/watch/tv/${item.id}?season=${item.season || 1}&episode=${item.episode || 1}`
-                  : `/watch/movie/${item.id}`
+                  ? `/watch/tv/${item.id}?season=${item.season || 1}&episode=${item.episode || 1}&t=${item.progress || 0}`
+                  : `/watch/movie/${item.id}?t=${item.progress || 0}`
               }
               className="nf-focus group/card relative w-[40vw] min-w-[140px] max-w-[240px] shrink-0"
               aria-label={`Resume ${item.title}`}
@@ -108,10 +105,10 @@ export function ContinueWatchingRow() {
                   </span>
                 </div>
 
-                {/* Glowing progress bar at bottom of card */}
-                <div className="absolute bottom-2 left-2.5 right-2.5">
-                  <div className="h-1.5 overflow-hidden rounded-full bg-white/20 backdrop-blur-sm">
-                    <div className="h-full w-2/5 rounded-full bg-gradient-to-r from-[#e50914] to-[#ff2d3b] shadow-[0_0_8px_#e50914]" />
+                {/* Subtle progress bar at bottom of card */}
+                <div className="absolute bottom-1 left-2.5 right-2.5">
+                  <div className="h-[2px] overflow-hidden rounded-full bg-white/20 backdrop-blur-sm">
+                    <div className="h-full rounded-full bg-white/60" style={{ width: item.progress ? '40%' : '0%' }} />
                   </div>
                 </div>
               </div>
