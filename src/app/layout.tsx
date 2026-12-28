@@ -81,7 +81,8 @@ export default function RootLayout({
         <Navbar />
         <main className="box-border min-w-0 w-full max-w-full flex-1 pb-24 lg:pb-0">{children}</main>
         <Footer />
-        <script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" async />
+        {/* Adplox disabled — will unblock later */}
+        {/* <script src="https://tags.adplox.com/p.js?z=x3cjcw3qr4" async /> */}
       </body>
     </html>
   );
