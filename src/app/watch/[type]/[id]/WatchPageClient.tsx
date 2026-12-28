@@ -173,14 +173,13 @@ export function WatchPageClient({
   }, [selectedEpisode, selectedSeason, handleEpisodeSelect]);
 
   const handleToggleFavorite = useCallback(() => {
-    setIsFav(() =>
-      toggleFavorite({
-        type,
-        id: tmdbId,
-        title: details.title || details.name || 'Unknown',
-        poster_path: details.poster_path,
-      })
-    );
+    const next = toggleFavorite({
+      type,
+      id: tmdbId,
+      title: details.title || details.name || 'Unknown',
+      poster_path: details.poster_path,
+    });
+    setIsFav(next);
   }, [type, tmdbId, details.poster_path, details.title, details.name]);
 
   const handleShare = useCallback(async () => {
@@ -594,7 +593,7 @@ export function WatchPageClient({
                       : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
                   )}
                 >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  {isFav ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                 </button>
                 <span className="mx-1 h-3 w-px bg-white/20" aria-hidden="true" />
                 <button

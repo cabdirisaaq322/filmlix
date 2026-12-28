@@ -53,6 +53,23 @@ export function MediaCard({
 
   return (
     <div className={cn('group/card relative flex flex-col transition-transform duration-500 ease-out hover:scale-105 hover:z-50 origin-center', className)}>
+      {/* Top-right favorite button (outside Link so click does not navigate) */}
+      <div className="absolute right-2.5 top-2.5 z-30 flex items-center gap-1.5 opacity-90 transition-all duration-200 md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-visible/card:opacity-100">
+        <button
+          type="button"
+          onClick={handleFavorite}
+          className={cn(
+            'nf-focus pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200',
+            isFav
+              ? 'border-white/[0.2] bg-white/[0.2] text-white shadow-lg'
+              : 'border-white/20 bg-black/60 text-white hover:border-white/40 hover:bg-black/80 hover:scale-110'
+          )}
+          aria-label={isFav ? `Remove ${displayTitle} from My List` : `Add ${displayTitle} to My List`}
+        >
+          {isFav ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+        </button>
+      </div>
+
       <Link
         href={href}
         className={cn(
@@ -91,23 +108,6 @@ export function MediaCard({
 
         {/* Ambient shadow gradient */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-50 transition-opacity duration-300 group-hover/card:opacity-90" />
-
-        {/* Top-right quick actions (Favorite button) */}
-        <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5 opacity-90 transition-all duration-200 md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-visible/card:opacity-100">
-          <button
-            type="button"
-            onClick={handleFavorite}
-            className={cn(
-              'nf-focus pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200',
-              isFav
-                ? 'border-white/[0.2] bg-white/[0.2] text-white shadow-lg'
-                : 'border-white/20 bg-black/60 text-white hover:border-white/40 hover:bg-black/80 hover:scale-110'
-            )}
-            aria-label={isFav ? `Remove ${displayTitle} from My List` : `Add ${displayTitle} to My List`}
-          >
-            {isFav ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          </button>
-        </div>
 
         {/* Hover action bar at bottom of poster */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 opacity-0 transition-all duration-300 group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
