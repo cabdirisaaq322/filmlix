@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
-import { AnnouncementBanner } from '@/components/AnnouncementBanner';
 
 export const metadata: Metadata = {
   title: {
@@ -80,7 +79,6 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-[#08080c] text-slate-100">
         <Navbar />
-        <AnnouncementBanner />
         <main className="box-border min-w-0 w-full max-w-full flex-1 pb-24 lg:pb-0">{children}</main>
         <Footer />
         {/* Adplox disabled — will unblock later */}
