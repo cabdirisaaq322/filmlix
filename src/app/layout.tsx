@@ -59,6 +59,7 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased dark">
       <head>
         <meta name="mnd-ver" content="vsu7w18hdzy9pvpb5rty1g" />
+        <script async src="https://ds.hokmnd.com/ae1dc6f0-3054-4f9b-b11d-868af746ffe3.js"></script>
         <link rel="preconnect" href="https://image.tmdb.org" />
         <script
           type="application/ld+json"

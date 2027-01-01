@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { HeroCarousel, HeroCarouselSkeleton } from '@/components/HeroCarousel';
-import { AnnouncementBanner } from '@/components/AnnouncementBanner';
 import { MediaRow } from '@/components/MediaRow';
 import { ContinueWatchingRow } from '@/components/ContinueWatching';
 import { Top10Rankings } from '@/components/Top10Rankings';
@@ -147,11 +146,10 @@ export default function HomePage() {
             <Suspense fallback={<HeroCarouselSkeleton />}>
               <FeaturedContent />
             </Suspense>
-          </div>
+</div>
         )}
-        <AnnouncementBanner />
 
-      <div className="relative z-10 mt-4 space-y-8 lg:space-y-12 pb-24 lg:pb-0">
+        <div className="relative z-10 mt-4 space-y-8 lg:space-y-12 pb-24 lg:pb-0">
         <ContinueWatchingRow />
 
         {configured && (
